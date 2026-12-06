@@ -499,7 +499,7 @@ function buildTractor(){
 const P={x:-27,z:-10,h:-.6,sp:0,type:'player',L:.4,col:.5,obj:null,mixer:null,clips:{},cur:null,act:null,busy:0,swing:0};
 async function buildPlayer(){
   const r=await glb('Worker');const g=fitObj(r.root,{h:1.8});scene.add(g);P.obj=g;P.mixer=new THREE.AnimationMixer(r.root);P.clips=r.clips;
-  const hat=new THREE.Mesh(new THREE.CylinderGeometry(.34,.4,.05,14),mat(0xd2b25a));hat.position.set(0,1.9,0);g.add(hat);const hat2=new THREE.Mesh(new THREE.CylinderGeometry(.2,.22,.14,12),mat(0xd2b25a));hat2.position.set(0,1.97,0);g.add(hat2);
+  const hat=new THREE.Mesh(new THREE.CylinderGeometry(.34,.4,.05,14),mat(0xd2b25a));hat.position.set(0,1.8,0);g.add(hat);const hat2=new THREE.Mesh(new THREE.CylinderGeometry(.2,.22,.14,12),mat(0xd2b25a));hat2.position.set(0,1.87,0);g.add(hat2);
   P.hat=[hat,hat2];pAnim('Idle');
 }
 function pAnim(name){const cl=P.clips[name]||P.clips[Object.keys(P.clips).find(k=>k.toLowerCase().includes(name.toLowerCase()))];if(!cl||P.cur===name)return;const a=P.mixer.clipAction(cl);a.reset().fadeIn(.2).play();if(P.act)P.act.fadeOut(.2);P.act=a;P.cur=name}
@@ -651,7 +651,7 @@ function demandTxt(k){const m=(SAVE.mk&&SAVE.mk[k])||1;return m<.8?'talep düş�
 const SET=Object.assign({vol:80,voice:1,ctrl:'pedal',sens:100,cam:100,q:1,wx:1},JSON.parse(localStorage.getItem('koyhayati_set')||'{}'));
 const saveSet=()=>{try{localStorage.setItem('koyhayati_set',JSON.stringify(SET))}catch(e){}};
 const SKEY='koyhayati1';
-let SAVE={money:300,day:1,time:7*60,season:0,year:1,bld:{},mk:{},inv:{seed_bugday:6,seed_havuc:5,seed_marul:4,gubre:2,yem:6},an:null,tiles:null,cnt:{plow:0,plant:0,harvest:0,sold:0,tplow:0,water:0,earn:0},qd:{},xp:0,tool:0,seedSel:'bugday',wcap:20,wcur:20,upg:{kova:0,hiz:0},px:-27,pz:-10,tr:null};
+let SAVE={money:300,day:1,time:7*60,season:0,year:1,bld:{},mk:{},nq:{},inv:{seed_bugday:6,seed_havuc:5,seed_marul:4,gubre:2,yem:6},an:null,tiles:null,cnt:{plow:0,plant:0,harvest:0,sold:0,tplow:0,water:0,earn:0},qd:{},xp:0,tool:0,seedSel:'bugday',wcap:20,wcur:20,upg:{kova:0,hiz:0},px:-27,pz:-10,tr:null};
 try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(s){SAVE=Object.assign(SAVE,s);SAVE.inv=Object.assign({},s.inv);SAVE.cnt=Object.assign({plow:0,plant:0,harvest:0,sold:0,tplow:0,water:0,earn:0},s.cnt);SAVE.upg=Object.assign({kova:0,hiz:0},s.upg)}}catch(e){}
 const save=()=>{try{SAVE.px=P.x;SAVE.pz=P.z;if(W.pen)syncAnimalSave();SAVE.tiles=W.tiles.map(t=>[t.s,t.crop,t.age,t.w,t.fert,t.st]);localStorage.setItem(SKEY,JSON.stringify(SAVE))}catch(e){}};
 const inv=k=>SAVE.inv[k]||0;
@@ -863,7 +863,7 @@ function openBag(tab){
   const L=$('baglist');L.innerHTML='';
   if(bagTab==='cep'){rowUI(L,'<b>Para</b>',null,(()=>{const s=document.createElement('b');s.textContent=fmt(SAVE.money);return s})());let any=false;
     Object.keys(SAVE.inv).forEach(k=>{if(inv(k)>0){any=true;rowUI(L,'<b>'+itemName(k)+'</b>',null,(()=>{const s=document.createElement('b');s.textContent='×'+inv(k);return s})())}});if(!any)rowUI(L,'Çantan boş');}
-  if(bagTab==='gor'){QUESTS.forEach(q=>{const d=SAVE.qd[q.id];rowUI(L,(d?'✅ ':'⬜ ')+'<b>'+q.n+'</b>','Ödül '+fmt(q.rw),null)})}
+  if(bagTab==='gor'){nqActive().forEach(q=>rowUI(L,'📜 <b>'+q.n+'</b> ('+nqProg(q)+'/'+q.cnt+')',NPCDEF[q.npc].name+' · Ödül '+fmt(q.rw.m),null));QUESTS.forEach(q=>{const d=SAVE.qd[q.id];rowUI(L,(d?'✅ ':'⬜ ')+'<b>'+q.n+'</b>','Ödül '+fmt(q.rw),null)})}
   if(bagTab==='yet'){const l=level(),cur=SAVE.xp-40*(l-1)*(l-1),need=40*l*l-40*(l-1)*(l-1);
     rowUI(L,'<b>Tarım Seviye '+l+'</b>','Satış fiyatı +%'+5*(l-1)+' · Seviye 3: hasatta +1 ürün',null);const pb=document.createElement('div');pb.className='pbar';pb.innerHTML='<i style="width:'+clamp(cur/need*100,0,100)+'%"></i>';L.appendChild(pb);
     rowUI(L,'Biten hasat',null,(()=>{const s=document.createElement('b');s.textContent=SAVE.cnt.harvest;return s})());rowUI(L,'Satılan ürün',null,(()=>{const s=document.createElement('b');s.textContent=SAVE.cnt.sold;return s})());
@@ -875,6 +875,97 @@ function openBag(tab){
 let overlayPause=null;
 function pauseFor(id){overlayPause=id;PAUSED=true;if(AU.ctx)AU.ctx.suspend()}
 function closeOverlay(id){$(id).style.display='none';if(overlayPause===id){overlayPause=null;if($('pause').style.display!=='flex'){PAUSED=false;if(AU.ctx)AU.ctx.resume()}}}
+
+/* ---------- AŞAMA 4: köylüler ve görev zinciri ---------- */
+const NPCDEF={
+ hasan:{name:'Muhtar Hasan',role:'Muhtar',glb:'Man',tint:0x8a5a3a,sched:[[6,'bank'],[9,'tarla'],[17,'kuyu'],[20,'ev']],
+  lines:['Toprağı seven toprağa güler evladım.','Köyün en çalışkan çiftçisi sen olacaksın, görürsün.','Kış gelmeden ambarlar dolu olmalı.','Bugün hava nasıl, tarla nasıl?']},
+ ayse:{name:'Ayşe Teyze',role:'Fırıncı',glb:'Animated Woman',tint:0xd88aa0,sched:[[6,'firin'],[18,'ev2']],
+  lines:['Taze ekmek kokusu köyün sabahıdır.','Peynir için taze süt lazım, inekleri iyi besle.','Değirmen olursa ekmek daha bol çıkar.','Fırının ateşi hiç sönmez benim.']},
+ kemal:{name:'Pazarcı Kemal',role:'Tüccar',glb:'Man',tint:0x3a6a9a,sched:[[8,'pazar'],[18,'ev3']],
+  lines:['Fiyatlar her gün değişir, akıllı satan kazanır.','Çok mal sürersen fiyat düşer, beklersen toparlar.','Pazar günleri %20 fazla veririm!','Piyasa haberine bak, en çok yükselene sat.']},
+ mehmet:{name:'Çoban Mehmet',role:'Çoban',glb:'Man',tint:0x6a7a3a,sched:[[6,'agil'],[19,'ev4']],
+  lines:['Hayvan yemlenmeden süt vermez.','Otomatik yemlik işimi yarıya indirir.','İnekler sabahları daha huzurlu.','Koyunların yünü kışa hazırlıktır.']}};
+const NPLACE={
+ bank:()=>({x:-24.5,z:-11.5,r:1.2}),tarla:()=>({x:-8,z:12,r:14}),kuyu:()=>({x:-12,z:-5,r:3}),
+ firin:()=>({x:W.oven.x+3.5,z:W.oven.z+3,r:2}),pazar:()=>({x:W.market.x+3,z:W.market.z-2,r:2.5}),agil:()=>({x:W.pen.x-W.pen.hw-2,z:W.pen.z+4,r:2.5}),
+ ev:()=>({x:W.door.x,z:W.door.z,home:1}),ev2:()=>({x:W.door.x+2,z:W.door.z,home:1}),ev3:()=>({x:-8,z:36,home:1}),ev4:()=>({x:W.pen.x-W.pen.hw-4,z:W.pen.z-9,home:1})};
+const NQ=[
+ {id:'h1',npc:'hasan',n:'Fırına Buğday',txt:'Köyün fırınına buğday lazım. 5 buğday getirir misin?',type:'give',item:'bugday',cnt:5,rw:{m:150,xp:5,inv:{seed_misir:5}},fin:'Sağ ol evladım! Al, bu da mısır tohumu.'},
+ {id:'h2',npc:'hasan',after:'h1',n:'Bereketli Toprak',txt:'Tarlanda 10 hasat yap, köy sana güvensin.',type:'count',key:'harvest',cnt:10,rw:{m:250,xp:8},fin:'Eline sağlık! Tarlan göz dolduruyor.'},
+ {id:'h3',npc:'hasan',after:'h2',n:'Pazar Canlansın',txt:'Pazarda 30 ürün sat, köyün ticareti canlansın.',type:'count',key:'sold',cnt:30,rw:{m:400,xp:10},fin:'Ticaret bereket getirir. Aferin!'},
+ {id:'h4',npc:'hasan',after:'h3',n:'Köye Yapı',txt:'Köyde bir yapı inşa et (sera, su kulesi, değirmen...).',type:'bld',cnt:1,rw:{m:600,xp:15},fin:'İşte bu! Köy büyüyor.'},
+ {id:'h5',npc:'hasan',after:'h4',n:'Usta Çiftçi',txt:'Tarım seviyen 5 olsun, sana ustalık payesi vereceğim.',type:'level',cnt:5,rw:{m:1000,xp:0,inv:{gubre:10}},fin:'Artık sen bu köyün ustasısın!'},
+ {id:'a1',npc:'ayse',n:'İlk Ekmek',txt:'Fırında ekmek yap, 4 ekmek getir. Köylü acıkmış!',type:'give',item:'ekmek',cnt:4,rw:{m:200,xp:6},fin:'Ellerine sağlık, sıcak sıcak!'},
+ {id:'a2',npc:'ayse',after:'a1',n:'Kahvaltılık',txt:'Kahvaltı için 3 yumurta lazım.',type:'give',item:'yumurta',cnt:3,rw:{m:120,xp:4},fin:'Ne güzel yumurtalar!'},
+ {id:'a3',npc:'ayse',after:'a2',n:'Peynir Tabağı',txt:'2 peynir getir, misafirim var.',type:'give',item:'peynir',cnt:2,rw:{m:300,xp:8},fin:'Mis gibi peynir, sağ ol!'},
+ {id:'a4',npc:'ayse',after:'a3',n:'Süt Siparişi',txt:'5 şişe taze süt lazım, sütlaç yapacağım.',type:'give',item:'sut',cnt:5,rw:{m:250,xp:6},fin:'Sütlaç sana benden!'},
+ {id:'a5',npc:'ayse',after:'a4',n:'Köy Düğünü',txt:'Düğün için 10 ekmek lazım, yetiştirebilir misin?',type:'give',item:'ekmek',cnt:10,rw:{m:700,xp:12},fin:'Düğün kurtuldu, Allah razı olsun!'},
+ {id:'k1',npc:'kemal',n:'Mısır Sevkiyatı',txt:'Şehre mısır gönderiyorum, 5 mısır getir.',type:'give',item:'misir',cnt:5,rw:{m:260,xp:6},fin:'Güzel mısırlar, helal olsun!'},
+ {id:'k2',npc:'kemal',after:'k1',n:'Çilek Sezonu',txt:'6 çilek lazım, tezgâhım boş kaldı.',type:'give',item:'cilek',cnt:6,rw:{m:420,xp:8},fin:'Çilekler kapış kapış gider!'},
+ {id:'k3',npc:'kemal',after:'k2',n:'Ayçiçeği Partisi',txt:'4 ayçiçeği getir, süs olarak satacağım.',type:'give',item:'aycicegi',cnt:4,rw:{m:380,xp:7},fin:'Tezgâh gül gibi oldu!'},
+ {id:'k4',npc:'kemal',after:'k3',n:'Domates Çorbası',txt:'8 domates lazım, lokanta sipariş verdi.',type:'give',item:'domates',cnt:8,rw:{m:520,xp:9},fin:'Lokantacı memnun kalacak!'},
+ {id:'k5',npc:'kemal',after:'k4',n:'Büyük Tüccar',txt:'Toplam 80 ürün sat, seni ortak yapayım.',type:'count',key:'sold',cnt:80,rw:{m:900,xp:15},fin:'Artık sen de tüccarsın!'},
+ {id:'m1',npc:'mehmet',n:'İlk İnek',txt:'Ağıla bir inek al, süt bu köyün sigortasıdır.',type:'animal',item:'inek',cnt:1,rw:{m:300,xp:8,inv:{yem:10}},fin:'Güzel inek! Al, yem de benden.'},
+ {id:'m2',npc:'mehmet',after:'m1',n:'Yün Zamanı',txt:'4 yün getir, kışlık ören var.',type:'give',item:'yun',cnt:4,rw:{m:320,xp:7},fin:'Kış çok soğuk olacak, hazırız!'},
+ {id:'m3',npc:'mehmet',after:'m2',n:'Süt Bolluğu',txt:'6 süt getir, yavrulara lazım.',type:'give',item:'sut',cnt:6,rw:{m:360,xp:7},fin:'Yavrular doyacak!'},
+ {id:'m4',npc:'mehmet',after:'m3',n:'Küçük Sürü',txt:'Ağılda 3 koyunun olsun.',type:'animal',item:'koyun',cnt:3,rw:{m:550,xp:10},fin:'Sürü büyüyor, ne güzel!'},
+ {id:'m5',npc:'mehmet',after:'m4',n:'Yumurta Dağı',txt:'12 yumurta getir, pazara götüreceğim.',type:'give',item:'yumurta',cnt:12,rw:{m:650,xp:10},fin:'Tavuklar bayram ediyor!'}];
+const nqs=id=>(SAVE.nq&&SAVE.nq[id])||{st:0};
+function nqProg(q){const s=nqs(q.id);if(q.type==='give')return Math.min(q.cnt,inv(q.item));if(q.type==='count')return Math.min(q.cnt,(SAVE.cnt[q.key]||0)-(s.s||0));if(q.type==='level')return Math.min(q.cnt,level());if(q.type==='bld')return BKEYS.some(hasB)?1:0;if(q.type==='animal')return Math.min(q.cnt,aCount(q.item));return 0}
+function nqNext(npc){return NQ.find(q=>q.npc===npc&&nqs(q.id).st!==2&&(!q.after||nqs(q.after).st===2))}
+function nqActive(){return NQ.filter(q=>nqs(q.id).st===1)}
+const NPCS=[];
+function tagTex(txt,bg,fg,w,h,fs){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle=bg;const r=14;x.beginPath();x.moveTo(r,0);x.arcTo(w,0,w,h,r);x.arcTo(w,h,0,h,r);x.arcTo(0,h,0,0,r);x.arcTo(0,0,w,0,r);x.fill();x.fillStyle=fg;x.font='bold '+fs+'px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,w/2,h/2+2);const t=new THREE.CanvasTexture(c);return t}
+const MARK={};
+function initMarks(){MARK.off=null;MARK.offer=tagTex('!','#f5c518','#5a3a00',64,64,52);MARK.ready=tagTex('?','#4cc24a','#ffffff',64,64,52);MARK.busy=tagTex('…','#889199','#ffffff',64,64,44)}
+async function buildNPCs(){
+  initMarks();
+  for(const k of Object.keys(NPCDEF)){
+    const d=NPCDEF[k],r=await glb(d.glb);const g=fitObj(r.root,{h:1.75});scene.add(g);
+    g.traverse(o=>{if(o.isMesh||o.isSkinnedMesh){const ms=Array.isArray(o.material)?o.material:[o.material];const nm=ms.map(m=>{const c=m.clone();if(d.tint&&/shirt|cloth|body|top|dress|tshirt|shirt|jacket/i.test(m.name||'')){c.color.multiply(new THREE.Color(d.tint).convertSRGBToLinear())}return c});o.material=Array.isArray(o.material)?nm:nm[0];o.castShadow=true}});
+    const mixer=new THREE.AnimationMixer(r.root);
+    const tag=new THREE.Sprite(new THREE.SpriteMaterial({map:tagTex(d.name,'rgba(20,32,44,.78)','#fff',256,44,24),transparent:true,depthTest:false}));tag.scale.set(1.8,.31,1);tag.position.set(0,2.35,0);tag.renderOrder=10;g.add(tag);
+    const mk=new THREE.Sprite(new THREE.SpriteMaterial({map:MARK.offer,transparent:true,depthTest:false}));mk.scale.set(.5,.5,1);mk.position.set(0,2.85,0);mk.renderOrder=11;g.add(mk);
+    const n={k,d,obj:g,mixer,clips:r.clips,cur:'',x:0,z:0,tx:0,tz:0,wait:0,home:false,mk,place:null,pi:-1,yaw:0};
+    const pl=npcPlace(n);n.x=pl.x;n.z=pl.z;n.tx=pl.x;n.tz=pl.z;n.pi=n.curP;g.position.set(n.x,getH(n.x,n.z),n.z);npcAnim(n,'Idle');NPCS.push(n)}
+}
+function npcPlace(n){const h=SAVE.time/60;let key=n.d.sched[n.d.sched.length-1][1];for(const [s,p] of n.d.sched){if(h>=s)key=p}n.curP=key;return NPLACE[key]()}
+function npcAnim(n,name){const want=name==='Walk'?(n.clips.Walking?'Walking':n.clips.Man_Walk?'Man_Walk':'Walk'):(n.clips.Idle?'Idle':'Man_Idle');if(n.cur===want)return;const cl=n.clips[want];if(!cl)return;const a=n.mixer.clipAction(cl);a.reset().fadeIn(.25).play();if(n.act)n.act.fadeOut(.25);n.act=a;n.cur=want}
+function updNPCs(dt){
+  NPCS.forEach(n=>{
+    const pl=npcPlace(n);const homeNow=!!pl.home;
+    if(n.pi!==n.curP){n.pi=n.curP;n.tx=pl.x;n.tz=pl.z;n.wait=0;n.gohome=homeNow}
+    const dx=n.tx-n.x,dz=n.tz-n.z,L=Math.hypot(dx,dz);
+    if(L>.35){const sp=1.5*dt;n.x+=dx/L*Math.min(sp,L);n.z+=dz/L*Math.min(sp,L);n.yaw=Math.atan2(dx,dz);npcAnim(n,'Walk')}
+    else{npcAnim(n,'Idle');if(!homeNow){n.wait-=dt;if(n.wait<=0){n.wait=rnd(4,12);if(pl.r>1.5){const a=rnd(0,6.28),rr=rnd(0,pl.r);n.tx=pl.x+Math.cos(a)*rr;n.tz=pl.z+Math.sin(a)*rr}}}}
+    n.hidden=homeNow&&L<1.2;n.obj.visible=!n.hidden;
+    n.obj.position.set(n.x,getH(n.x,n.z),n.z);
+    let ty=n.yaw;if(L<=.35&&Math.hypot(P.x-n.x,P.z-n.z)<6)ty=Math.atan2(P.x-n.x,P.z-n.z);n.obj.rotation.y+=wrapA(ty-n.obj.rotation.y)*Math.min(1,dt*6);
+    n.mixer.update(dt);
+    const q=nqNext(n.k);let m=null;if(q){const s=nqs(q.id);m=s.st===0?'offer':nqProg(q)>=q.cnt?'ready':'busy'}
+    n.mk.visible=!!m&&!n.hidden;if(m&&n.mkState!==m){n.mkState=m;n.mk.material.map=MARK[m];n.mk.material.needsUpdate=true}
+    if(n.mk.visible)n.mk.position.y=2.85+Math.sin(performance.now()/350)*.06;
+  });
+}
+function npcNear(){let b=null,bd=3.6;NPCS.forEach(n=>{if(n.hidden)return;const d=Math.hypot(P.x-n.x,P.z-n.z);if(d<bd){bd=d;b=n}});return b}
+/* ---------- konuşma ---------- */
+function ensureTalk(){if($('talk'))return;const d=document.createElement('div');d.className='scr';d.id='talk';d.innerHTML='<div class="box"><h2 id="tname"></h2><div id="trole" style="opacity:.7;font-size:12px;margin:-4px 0 8px"></div><div id="ttxt" style="font-size:15px;line-height:1.45;margin-bottom:10px"></div><div id="tq" style="background:rgba(255,255,255,.07);border-radius:10px;padding:10px;margin-bottom:10px;display:none"></div><div id="tbtn" style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"></div></div>';document.body.appendChild(d)}
+function giveRW(q){const r=q.rw;if(r.m){SAVE.money+=r.m}if(r.xp)addXP(r.xp);if(r.inv)Object.keys(r.inv).forEach(k=>addInv(k,r.inv[k]))}
+function openTalk(n){
+  ensureTalk();pauseFor('talk');const d=n.d,q=nqNext(n.k);
+  $('tname').textContent=d.name;$('trole').textContent=d.role;
+  const h=SAVE.time/60;const greet=h<11?'Günaydın':h<18?'Merhaba':'İyi akşamlar';
+  let txt=greet+'! '+d.lines[(SAVE.day+n.k.length)%d.lines.length];
+  const tq=$('tq'),tb=$('tbtn');tb.innerHTML='';tq.style.display='none';
+  const close=mkBtn('Kapat',()=>closeOverlay('talk'));close.style.background='#3a4a5a';close.style.color='#fff';
+  if(q){const s=nqs(q.id);tq.style.display='block';const pr=nqProg(q);
+    if(s.st===0){tq.innerHTML='<b>📜 '+q.n+'</b><br>'+q.txt+'<br><small>Ödül: '+fmt(q.rw.m)+'</small>';tb.appendChild(mkBtn('Kabul Et',()=>{SAVE.nq[q.id]={st:1,s:q.type==='count'?(SAVE.cnt[q.key]||0):0};SND.ok();toast('Görev: '+q.n,2500);hudDirty=true;openTalk(n)}))}
+    else{tq.innerHTML='<b>📜 '+q.n+'</b> — '+pr+'/'+q.cnt+'<br>'+q.txt;
+      if(pr>=q.cnt)tb.appendChild(mkBtn('Teslim Et',()=>{if(q.type==='give')addInv(q.item,-q.cnt);SAVE.nq[q.id]={st:2};giveRW(q);SND.ok();SND.coin();toast('Görev tamam: '+q.n+' +'+fmt(q.rw.m),3200);say('Görev tamam!',1.1);hudDirty=true;checkQuests();$('ttxt').textContent=q.fin;tq.style.display='none';tb.innerHTML='';tb.appendChild(mkBtn('Devam',()=>openTalk(n)))}))}
+  }else{txt+=' Şimdilik işim yok, sağ ol.'}
+  $('ttxt').textContent=txt;tb.appendChild(close);$('talk').style.display='flex';
+}
 
 /* ---------- girdi ---------- */
 const WLIM=1.0;
@@ -933,6 +1024,7 @@ function nearInfo(){ // bağlama göre eylem
   if(d(W.market)<5)return{k:'market',lab:'PAZAR',h:'Pazar tezgâhı: tohum al, ürün sat'};
   if(d(W.well)<4)return{k:'well',lab:'SU\nDOLDUR',h:'Kuyu: kovanı doldur'};
   if(Math.hypot(P.x-PX,P.z-PZ)<17&&SAVE.wcur<SAVE.wcap)return{k:'well',lab:'SU\nDOLDUR',h:'Gölet: kovanı doldur'};
+  const nn=npcNear();if(nn)return{k:'npc',n:nn,lab:'KONUŞ',h:nn.d.name};
   if(W.oven&&d(W.oven)<4.5)return{k:'oven',lab:'FIRIN',h:'Fırın: ekmek ve peynir üret'};
   if(penNear()){const r=W.anim.some(a=>a.prod);return{k:'pen',lab:r?'TOPLA':'YEMLE',h:W.anim.length?(r?'Ürünler hazır':'Hayvanları yemle'):'Ağıl boş — Pazar > Hayvan'}}
   if(d(W.door)<4.5)return{k:'sleep',lab:'UYU',h:'Evin kapısı: geceyi geç'};
@@ -943,6 +1035,7 @@ function doAction(){
   const n=nearInfo();if(!n)return;
   if(n.k==='market')openMarket('al');
   else if(n.k==='well'){if(SAVE.wcur>=SAVE.wcap){toast('Kova dolu',900);return}SAVE.wcur=SAVE.wcap;SAVE.cnt.fill=(SAVE.cnt.fill||0)+1;SND.water();toast('Kova doldu',1000);hudDirty=true;checkQuests()}
+  else if(n.k==='npc')openTalk(n.n);
   else if(n.k==='oven')openMarket('uret');
   else if(n.k==='pen')penAction();
   else if(n.k==='sleep'){sleepNow()}
@@ -985,7 +1078,7 @@ function applyQ(q){Q=q;renderer.shadowMap.enabled=q!==0;sun.castShadow=q!==0;sce
 function applyCtrl(){document.body.classList.toggle('joy',SET.ctrl==='joy')}
 function applyVol(){if(AU.master)AU.master.gain.value=AU.on?SET.vol/100:0}
 function setPause(p){PAUSED=p;$('pause').style.display=p?'flex':'none';if(AU.ctx){if(p)AU.ctx.suspend();else AU.ctx.resume()}if(p){try{speechSynthesis.cancel()}catch(e){}}}
-function togglePause(){if(!gameOn)return;const open=['market','bag','settings'].filter(i=>$(i).style.display==='flex');if(open.length){open.forEach(i=>{if(i==='market'||i==='bag')closeOverlay(i);else $(i).style.display='none'});return}setPause(!PAUSED)}
+function togglePause(){if(!gameOn)return;const open=['market','bag','talk','settings'].filter(i=>$(i).style.display==='flex');if(open.length){open.forEach(i=>{if(i==='market'||i==='bag'||i==='talk')closeOverlay(i);else $(i).style.display='none'});return}setPause(!PAUSED)}
 function segSet(id,val){document.querySelectorAll('#'+id+' button').forEach(b=>b.classList.toggle('sel',b.dataset.v==String(val)))}
 function syncSettingsUI(){$('svol').value=SET.vol;$('ssens').value=SET.sens;$('scam').value=SET.cam;segSet('svoice',SET.voice);segSet('sctrl',SET.ctrl);segSet('sq',SET.q);segSet('swx',SET.wx)}
 function wireMenus(){
@@ -1004,7 +1097,7 @@ function wireMenus(){
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&gameOn&&!PAUSED)setPause(true)});
   history.pushState({g:1},'');addEventListener('popstate',()=>{history.pushState({g:1},'');if(gameOn)togglePause()});
 }
-window.koyGeri=function(){if(!gameOn)return false;const op=['market','bag','settings'].filter(i=>$(i).style.display==='flex');if(op.length){op.forEach(i=>{if(i==='market'||i==='bag')closeOverlay(i);else $(i).style.display='none'});return true}if(!PAUSED){setPause(true);return true}return false};
+window.koyGeri=function(){if(!gameOn)return false;const op=['market','bag','talk','settings'].filter(i=>$(i).style.display==='flex');if(op.length){op.forEach(i=>{if(i==='market'||i==='bag'||i==='talk')closeOverlay(i);else $(i).style.display='none'});return true}if(!PAUSED){setPause(true);return true}return false};
 /* ---------- HUD ---------- */
 let hudT=0;
 function updHUD(dt){
@@ -1012,7 +1105,7 @@ function updHUD(dt){
   $('money').textContent=fmt(SAVE.money);
   const h=Math.floor(SAVE.time/60),m=Math.floor(SAVE.time%60/10)*10;const wI=WTH.type==='rain'&&WTH.r>.3?'🌧':WTH.type==='snow'&&WTH.r>.3?'❄':WTH.type==='fog'&&WTH.r>.3?'🌫':(h>=6&&h<19?'☀':'🌙');
   $('clock').textContent=`Yıl ${SAVE.year} · ${SEASON[SAVE.season]} · Gün ${((SAVE.day-1)%24)%6+1}/6 · ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')} ${wI}`;
-  const nq=QUESTS.find(q=>!SAVE.qd[q.id]);$('jobname').textContent=nq?'Görev: '+nq.n:'Tüm görevler tamam!';
+  const an=nqActive()[0];const nq=QUESTS.find(q=>!SAVE.qd[q.id]);$('jobname').textContent=an?'Görev: '+an.n+' ('+nqProg(an)+'/'+an.cnt+')':nq?'Görev: '+nq.n:'Tüm görevler tamam!';
   updHot();
   $('veh').textContent=driving?'🚜 İn':'🚜 Bin';
   const a=$('act');
@@ -1029,7 +1122,7 @@ function frame(now){
   pedalInput(dt);
   if(driving)driveTractor(TR,dt,true);else{driveTractor(TR,dt,false);updPlayer(dt)}
   if(IN.actEdge){IN.actEdge=false;if(!driving)doAction()}
-  envUpdate(dt);updAnimals(dt);updStructs(dt);updWeather(dt);updParticles(dt);
+  envUpdate(dt);updAnimals(dt);updStructs(dt);updNPCs(dt);updWeather(dt);updParticles(dt);
   // halka
   const T=!driving?targetTile():null;if(T&&TOOLS[SAVE.tool]){W.ring.visible=true;W.ring.position.set(T.x,.2,T.z);const ok=toolCheck(T).ok;W.ring.material.color.set(ok?0xfff27a:0xff6a5a);W.ring.scale.setScalar(1.05+Math.sin(now/200)*.04)}else W.ring.visible=false;
   // farlar
@@ -1057,7 +1150,7 @@ function startGame(){
   await loadAll((p,t)=>{bar.style.width=(p*70|0)+'%';txt.textContent='Yükleniyor: '+t});
   buildTerrain();bar.style.width='75%';buildBuildings();buildOven();buildPen();buildFields();buildPond();buildForest();buildGrass();buildClouds();initWeather();initParticles();
   TR.obj.visible=true;
-  await buildPlayer();bar.style.width='95%';
+  await buildPlayer();await buildNPCs();bar.style.width='95%';
   // kayıt yükle
   if(SAVE.tiles)W.tiles.forEach((T,i)=>{const s=SAVE.tiles[i];if(!s)return;T.s=s[0];T.crop=s[1];T.age=s[2];T.w=s[3];T.fert=s[4];T.st=s[5]});
   loadAnimals();loadStructs();
@@ -1068,7 +1161,7 @@ function startGame(){
   bar.style.width='100%';txt.textContent='Hazır';$('loadwrap').style.display='none';
   const prog=SAVE.cnt.plow>0||SAVE.day>1||SAVE.cnt.plant>0;$('bgo').textContent=prog?'▶ DEVAM ET':'▶ OYNA';$('bgo').style.display='block';$('bnew').style.display=prog?'block':'none';
   $('bgo').onclick=startGame;
-  window.__kh={buildStruct,hasB,BKEYS,sellQty,unitPrice,penAction,buyAnimal,aCount,loadAnimals,SAVE,P,TR,W,IN,WTH,startGame,useTool,tileAt,dayEnd,openMarket,openBag,toggleVeh,doAction,CROPS,get driving(){return driving},targetTile,nearInfo,envUpdate};
+  window.__kh={NPCS,NQ,openTalk,nqNext,nqProg,npcNear,buildStruct,hasB,BKEYS,sellQty,unitPrice,penAction,buyAnimal,aCount,loadAnimals,SAVE,P,TR,W,IN,WTH,startGame,useTool,tileAt,dayEnd,openMarket,openBag,toggleVeh,doAction,CROPS,get driving(){return driving},targetTile,nearInfo,envUpdate};
   requestAnimationFrame(frame);
 })();
 
