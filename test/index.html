@@ -1321,6 +1321,7 @@ function doAction(){
   else if(n.k==='tool')useTool(n.T);
 }
 function sleepNow(){
+  if(window.GMODE==='mp'&&MP.on){toast('Çok oyunculuda uyuyarak zaman atlanamaz',2200);return}
   const h=SAVE.time/60;if(h>=6&&h<19){toast('Henüz uyku vakti değil (19:00 sonrası)',1800);return}
   const el=$('scrfade')||(()=>{const d=document.createElement('div');d.id='scrfade';d.style.cssText='position:fixed;inset:0;background:#000;opacity:0;transition:opacity .6s;z-index:15;pointer-events:none';document.body.appendChild(d);return d})();
   el.style.opacity=1;setTimeout(()=>{if(SAVE.time>=1080){SAVE.time=0;dayEnd()}SAVE.time=6*60;SAVE.wcur=SAVE.wcap;save();say('Günaydın!',1.1);setTimeout(()=>el.style.opacity=0,500);hudDirty=true},700);
@@ -1443,7 +1444,7 @@ function startGame(){
   bar.style.width='100%';txt.textContent='Hazır';$('loadwrap').style.display='none';
   const prog=SAVE.cnt.plow>0||SAVE.day>1||SAVE.cnt.plant>0;$('bgo').textContent=prog?'▶ DEVAM ET':'▶ OYNA';$('bgo').style.display='block';$('bnew').style.display=prog?'block':'none';
   $('bgo').onclick=startGame;
-  MPinit({scene,glb,fitObj,getH,toast,THREE,local:()=>driving?{x:TR.x,z:TR.z,ry:TR.yaw,s:Math.abs(TR.sp||0),icon:'🚜'}:{x:P.x,z:P.z,ry:Math.atan2(Math.cos(P.h),-Math.sin(P.h)),s:P.sp,icon:''}});$('pmp').onclick=()=>{mpOpen()};
+  MPinit({rate:4.8,getTime:()=>SAVE.time,setTime:v=>{SAVE.time=v;hudDirty=true},scene,glb,fitObj,getH,toast,THREE,local:()=>driving?{x:TR.x,z:TR.z,ry:TR.yaw,s:Math.abs(TR.sp||0),icon:'🚜'}:{x:P.x,z:P.z,ry:Math.atan2(Math.cos(P.h),-Math.sin(P.h)),s:P.sp,icon:''}});$('pmp').onclick=()=>{mpOpen()};
   window.__kh={MP,P,FREE,enterFree,exitFree,takePhoto,exportCode,pollPad,waterNear,fishAction,shootAction,FISH,drawMap,TOWN,LAKE,RIV,BRZ,NPCS,NQ,openTalk,nqNext,nqProg,npcNear,buildStruct,hasB,BKEYS,sellQty,unitPrice,penAction,buyAnimal,aCount,loadAnimals,SAVE,P,TR,W,IN,WTH,startGame,useTool,tileAt,dayEnd,openMarket,openBag,toggleVeh,doAction,CROPS,get driving(){return driving},targetTile,nearInfo,envUpdate};
   requestAnimationFrame(frame);
 })();
@@ -1521,9 +1522,22 @@ function mpJoin(room,name){if(window.GMODE!=='mp'){mpStatus('Önce ana menüden 
   room=mpClean(room,12).toUpperCase().replace(/[^A-Z0-9]/g,'');if(!room){mpStatus('Oda kodu yaz (harf/rakam)');return false}
   if(MP.on)mpLeave();
   MP.room=room;MP.name=mpClean(name,16)||'Oyuncu';try{localStorage.setItem('mp_name',MP.name);localStorage.setItem('mp_room',room)}catch(e){}
-  MP.joinT=Date.now();MP.on=true;mpStatus('Bağlanıyor...');mpOpenStream();mpSend(true);MP.loop=setInterval(()=>mpSend(false),250);return true}
+  MP.joinT=Date.now();MP.on=true;MP.clock=null;mpClockInit();clearInterval(MP.clk);MP.clk=setInterval(mpClockSync,8000);mpStatus('Bağlanıyor...');mpOpenStream();mpSend(true);MP.loop=setInterval(()=>mpSend(false),250);return true}
+function mpClockSync(){
+  const c=MP.clock;if(!MP.on||!c)return;const R=MP.ad.rate;
+  const target=((c.time+(Date.now()-c.at)/1000*R)%1440+1440)%1440,cur=MP.ad.getTime();
+  let d=target-cur;while(d>720)d-=1440;while(d<-720)d+=1440;
+  if(Math.abs(d)<2||cur+d>=1440||cur+d<0)return;MP.ad.setTime(cur+d);
+}
+function mpClockInit(){
+  const u=mpBase()+'/'+MP_PATH+'/'+MP.room+'/clock.json';
+  fetch(u).then(r=>r.json()).then(j=>{
+    if(j&&typeof j.time==='number'&&typeof j.at==='number'){MP.clock=j}
+    else{MP.clock={time:MP.ad.getTime(),at:Date.now()};fetch(u,{method:'PUT',body:JSON.stringify(MP.clock)}).catch(()=>{})}
+    mpClockSync()}).catch(()=>{});
+}
 function mpLeave(){
-  if(!MP.on)return;MP.on=false;clearInterval(MP.loop);if(MP.es)MP.es.close();if(MP.ec)MP.ec.close();MP.es=MP.ec=null;
+  if(!MP.on)return;MP.on=false;clearInterval(MP.loop);clearInterval(MP.clk);if(MP.es)MP.es.close();if(MP.ec)MP.ec.close();MP.es=MP.ec=null;
   try{fetch(mpBase()+'/'+MP_PATH+'/'+MP.room+'/o/'+MP.uid+'.json',{method:'DELETE',keepalive:true})}catch(e){}
   Object.keys(MP.remote).forEach(u=>{MP.ad.scene.remove(MP.remote[u].obj)});MP.remote={};MP.chat=[];mpBadge();mpUIList();mpUIChat();mpStatus('Bağlı değil')}
 function mpUpdate(dt){
