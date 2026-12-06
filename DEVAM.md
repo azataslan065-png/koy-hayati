@@ -5,9 +5,9 @@ Repo: koy-hayati (henüz açılmadı)  Dal: wip/ilk-surum
 - [x] 2. Hayvanlar + üretim (süt, yumurta, peynir, ekmek)
 - [x] 3. Ticaret (değişen fiyat), inşaat (ahır, kümes, sera)
 - [x] 4. Köylüler (NPC rutini) + görev zinciri
-- [ ] 5. Büyük harita (nehir, göl, orman, kasaba), balık/avcılık
+- [x] 5. Büyük harita (nehir, göl, orman, kasaba), balık/avcılık
 - [ ] 6. Fotoğraf modu/drone, kalite ayarları, bulut kayıt, gamepad
 ## Şu an
-Aşama 4 bitti (4 köylü: Hasan/Ayşe/Kemal/Mehmet, rutin, konuşma, 20 köylü görevi). Sıradaki: Aşama 5 (büyük harita, balık/avcılık). Aşama 3 bitti (fiyat dinamiği, pazar günü, 5 yapı: sera/su kulesi/yemlik/değirmen/ağıl). Aşama 2 bitti (tavuk/inek/koyun, yem, ürün toplama, fırın: ekmek+peynir). Telefonda test edilmedi. Kaynak: koy/ (k1-k5.js, template.html, build.py).
+Aşama 5 bitti (nehir+köprü, göl, kasaba+dükkân, balıkçılık, avcılık, harita sekmesi). Sıradaki: Aşama 6 (fotoğraf modu/drone, kalite ayarları, bulut kayıt, gamepad). Aşama 4 bitti (4 köylü: Hasan/Ayşe/Kemal/Mehmet, rutin, konuşma, 20 köylü görevi). Aşama 3 bitti (fiyat dinamiği, pazar günü, 5 yapı: sera/su kulesi/yemlik/değirmen/ağıl). Aşama 2 bitti (tavuk/inek/koyun, yem, ürün toplama, fırın: ekmek+peynir). Telefonda test edilmedi. Kaynak: koy/ (k1-k5.js, template.html, build.py).
 ## Notlar
 Hayvan resmi olarak domuz yok. Önce test sürümü; kök sürüme onay olmadan dokunma.
