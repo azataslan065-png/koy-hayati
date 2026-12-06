@@ -17,5 +17,9 @@ Hayvan resmi olarak domuz yok. Önce test sürümü; kök sürüme onay olmadan 
 - [x] 8 yeni ürün (16 ürün), mazot + aşınma (Pazar'dan mazot/bakım), günlük görev, 12 günde bir Hasat Festivali (+%30 fiyat, flamalar)
 ## Çok oyunculu (Firebase Realtime DB, REST+SSE)
 - [x] k6mp.js: oda kodu, oyuncular, sohbet, emoji. DB adresi `index.html` içindeki `window.MP_DB={test:"",kok:""}` — test klasörü `test`, kök `kok` adresini kullanır (ayrı DB)
-- [x] Çok oyunculu ayrı mod: ana menüde Tek/Çok seçimi, ayrı kayıt (koyhayati_mp), ayrı kural dosyası (koy_odalar)
-- [ ] Firebase adreslerini yaz + database.rules.json kurallarını yayınla
+- [ ] Firebase adreslerini yaz + `database.rules.json` kurallarını yayınla
+
+## Aşama 8 (tamam)
+- [x] Sipariş panosu (Pazar → Sipariş; her 3 günde yeni, ortak), 20 rozet (Çanta → Rozet, her biri +₺100)
+- [x] Çok oyunculu tam ortak: hayvanlar, hava, siparişler, rozetler (Şehir Kurma'da şantiye: kazı, temel, duvar, aşama)
+- [ ] Sonraki fikirler: kamyonet/römork, 300+ görev, mağara/şelale, ses tasarımı

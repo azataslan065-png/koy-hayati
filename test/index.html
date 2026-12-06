@@ -777,7 +777,7 @@ function dayEnd(){
   if(ns!==SAVE.season){SAVE.season=ns;SAVE.year=ny;seasonChange()}
   W.tiles.forEach(refreshTile);
   marketDayEnd();if(isMarketDay())toast('Pazar günü! Bugün fiyatlar %20 yüksek',3500);
-  animalsDayEnd();dayStage7();save();hudDirty=true;checkQuests();
+  animalsDayEnd();dayStage7();dayStage8();save();hudDirty=true;checkQuests();
 }
 function seasonChange(){
   paintTerrain(SAVE.season);tintForest(SAVE.season);tintGrass(SAVE.season);
@@ -793,7 +793,7 @@ function pickWeather(){
   else{WTH.type='clear';WTH.target=0}
 }
 function updWeather(dt){
-  WTH.next-=dt;if(WTH.next<=0){WTH.next=rnd(60,150);pickWeather()}
+  WTH.next-=dt;if(WTH.next<=0){WTH.next=rnd(60,150);if(!(window.GMODE==='mp'&&typeof MPS!=='undefined'&&MPS.ready&&!mpIsHost()))pickWeather()}
   if(!SET.wx&&WTH.target)WTH.target=0;
   const precip=WTH.type==='rain'||WTH.type==='snow';
   WTH.r=approach(WTH.r,WTH.target,.12*dt);
@@ -881,7 +881,7 @@ function rowUI(parent,l,sub,btn){const d=document.createElement('div');d.classNa
 function mkBtn(t,f,dis){const b=document.createElement('button');b.className='go';b.textContent=t;b.disabled=!!dis;b.onclick=()=>{f();SND.click()};return b}
 function openMarket(tab){
   if(tab)marketTab=tab;if(!PAUSED)pauseFor('market');
-  const tb=$('mtabs');tb.innerHTML='';[['al','Tohum'],['hay','Hayvan'],['uret','Fırın'],['sat','Sat'],['gel','Yatırım']].forEach(([k,n])=>{const b=document.createElement('button');b.textContent=n;if(k===marketTab)b.classList.add('sel');b.onclick=()=>openMarket(k);tb.appendChild(b)});
+  const tb=$('mtabs');tb.innerHTML='';[['al','Tohum'],['hay','Hayvan'],['uret','Fırın'],['sat','Sat'],['sip','Sipariş'],['gel','Yatırım']].forEach(([k,n])=>{const b=document.createElement('button');b.textContent=n;if(k===marketTab)b.classList.add('sel');b.onclick=()=>openMarket(k);tb.appendChild(b)});
   const L=$('mlist');L.innerHTML='';rowUI(L,'<b>Paran</b>',null,(()=>{const s=document.createElement('b');s.style.color='#ffe27a';s.textContent=fmt(SAVE.money);return s})());
   if(marketTab==='al'){
     CKEYS.forEach(k=>{const d=CROPS[k],pr=d.seed*5;rowUI(L,`${d.ic} <b>${d.n} tohumu</b> ×5`,`${d.days} gün · ${d.se.map((v,i)=>v?SEASON[i]:'').filter(Boolean).join(', ')} · elinde ${inv('seed_'+k)}`,mkBtn(fmt(pr),()=>{if(SAVE.money>=pr){SAVE.money-=pr;addInv('seed_'+k,5);SND.coin();hudDirty=true;openMarket()}},SAVE.money<pr))});
@@ -900,6 +900,7 @@ function openMarket(tab){
   if(marketTab==='sat'){let any=false;{const all=[...CKEYS,'yumurta','sut','yun','peynir','ekmek',...FHK];const best=all.map(k=>[k,trendAt(k,SAVE.day)/trendAt(k,SAVE.day-1)]).sort((a,b)=>b[1]-a[1])[0];rowUI(L,(isMarketDay()?'🎉 <b>Pazar günü: +%20</b>':'📰 <b>Piyasa haberi</b>'),'En çok yükselen: '+itemName(best[0])+' '+priceTag(best[0]),null)}
     [...CKEYS,'yumurta','sut','yun','peynir','ekmek',...FHK,'tas'].forEach(k=>{const n=inv(k);if(n<1)return;any=true;const pr=sellPrice(k);rowUI(L,`${CROPS[k]?CROPS[k].ic:PRODS[k]?PRODS[k].ic:'🪨'} <b>${itemName(k)}</b> ×${n}`,`${priceTag(k)} Tanesi ${fmt(pr)} · ${demandTxt(k)}`,(()=>{const w=document.createElement('span');w.style.cssText='display:flex;gap:6px';const sell=q=>{const t=sellQty(k,q);SAVE.money+=t;SAVE.cnt.sold+=q;SAVE.cnt.earn+=t;addInv(k,-q);SND.coin();hudDirty=true;checkQuests();openMarket()};w.appendChild(mkBtn('1 sat',()=>sell(1)));w.appendChild(mkBtn('Hepsi',()=>sell(n)));return w})())});
     if(!any)rowUI(L,'Satacak ürünün yok','Önce hasat et');}
+  if(marketTab==='sip'){drawOrders(L)}
   if(marketTab==='gel'){
     {const oc=[400,1000,2200],ol=SAVE.upg.olta||0;rowUI(L,'🎣 <b>Olta</b> (Sv '+ol+'/3)','Daha uzun ısırma süresi, nadir balık şansı',mkBtn(ol>=3?'MAKS':fmt(oc[ol]),()=>{if(SAVE.money>=oc[ol]){SAVE.money-=oc[ol];SAVE.upg.olta=ol+1;SND.coin();hudDirty=true;openMarket()}},ol>=3||SAVE.money<oc[ol]))}
     BKEYS.forEach(k=>{const d=BLD[k],has=hasB(k);rowUI(L,`${d.ic} <b>${d.n}</b>`,d.d,mkBtn(has?'✓ Yapıldı':fmt(d.cost),()=>{if(buildStruct(k))openMarket()},has||SAVE.money<d.cost))});
@@ -910,12 +911,13 @@ function openMarket(tab){
 }
 function openBag(tab){
   if(tab)bagTab=tab;if(!PAUSED)pauseFor('bag');
-  const tb=$('bagtabs');tb.innerHTML='';[['cep','Çanta'],['gor','Görevler'],['har','Harita'],['yet','Yetenek'],['kar','Takvim']].forEach(([k,n])=>{const b=document.createElement('button');b.textContent=n;if(k===bagTab)b.classList.add('sel');b.onclick=()=>openBag(k);tb.appendChild(b)});
+  const tb=$('bagtabs');tb.innerHTML='';[['cep','Çanta'],['gor','Görevler'],['har','Harita'],['yet','Yetenek'],['roz','Rozet'],['kar','Takvim']].forEach(([k,n])=>{const b=document.createElement('button');b.textContent=n;if(k===bagTab)b.classList.add('sel');b.onclick=()=>openBag(k);tb.appendChild(b)});
   const L=$('baglist');L.innerHTML='';
   if(bagTab==='cep'){rowUI(L,'<b>Para</b>',null,(()=>{const s=document.createElement('b');s.textContent=fmt(SAVE.money);return s})());let any=false;
     Object.keys(SAVE.inv).forEach(k=>{if(inv(k)>0){any=true;rowUI(L,'<b>'+itemName(k)+'</b>',null,(()=>{const s=document.createElement('b');s.textContent='×'+inv(k);return s})())}});if(!any)rowUI(L,'Çantan boş');}
   if(bagTab==='gor'){nqActive().forEach(q=>rowUI(L,'📜 <b>'+q.n+'</b> ('+nqProg(q)+'/'+q.cnt+')',NPCDEF[q.npc].name+' · Ödül '+fmt(q.rw.m),null));QUESTS.forEach(q=>{const d=SAVE.qd[q.id];rowUI(L,(d?'✅ ':'⬜ ')+'<b>'+q.n+'</b>','Ödül '+fmt(q.rw),null)})}
   if(bagTab==='har'){const cv=document.createElement('canvas');cv.width=cv.height=330;cv.style.cssText='position:static!important;inset:auto!important;z-index:auto!important;width:min(50vh,320px);height:min(50vh,320px);display:block;margin:0 auto;border-radius:10px';L.appendChild(cv);drawMap(cv)}
+  if(bagTab==='roz'){drawBadges(L)}
   if(bagTab==='yet'){const l=level(),cur=SAVE.xp-40*(l-1)*(l-1),need=40*l*l-40*(l-1)*(l-1);
     rowUI(L,'<b>Tarım Seviye '+l+'</b>','Satış fiyatı +%'+5*(l-1)+' · Seviye 3: hasatta +1 ürün',null);const pb=document.createElement('div');pb.className='pbar';pb.innerHTML='<i style="width:'+clamp(cur/need*100,0,100)+'%"></i>';L.appendChild(pb);
     rowUI(L,'Biten hasat',null,(()=>{const s=document.createElement('b');s.textContent=SAVE.cnt.harvest;return s})());rowUI(L,'Satılan ürün',null,(()=>{const s=document.createElement('b');s.textContent=SAVE.cnt.sold;return s})());
@@ -1241,6 +1243,51 @@ function dayStage7(){
   toast('📅 Yeni günlük görev: '+SAVE.dq7.txt,3000);
 }
 setInterval(()=>{if(typeof gameOn!=='undefined'&&gameOn&&!PAUSED){try{if(!SAVE.dq7)newDQ();festUpdate();dqCheck()}catch(e){}}},1000);
+
+/* ---------- AŞAMA 8: sipariş panosu (ortak) + rozetler ---------- */
+const SIPN=3;
+function sipItems(){return [...CKEYS,'yumurta','sut','yun','peynir','ekmek']}
+function genOrders(){
+  const it=sipItems(),o={};
+  for(let i=0;i<SIPN;i++){const k=it[Math.floor(Math.random()*it.length)],n=3+Math.floor(Math.random()*6),rw=Math.round(baseOf(k)*n*1.7/5)*5;o[i]=k+','+n+','+rw+',0'}
+  SAVE.sip=o;SAVE.sipDay=SAVE.day;
+}
+function sipGet(i){const s=SAVE.sip&&SAVE.sip[i];if(!s)return null;const a=String(s).split(',');return{k:a[0],n:+a[1],rw:+a[2],done:a[3]==='1'}}
+function drawOrders(L){
+  if(!SAVE.sip)genOrders();
+  rowUI(L,'📦 <b>Sipariş panosu</b>','Yeni siparişler her 3 günde bir gelir. Teslim edince bonus ödeme.',null);
+  for(let i=0;i<SIPN;i++){const o=sipGet(i);if(!o)continue;const have=inv(o.k),ok=have>=o.n;
+    rowUI(L,`${CROPS[o.k]?CROPS[o.k].ic:PRODS[o.k]?PRODS[o.k].ic:'📦'} <b>${itemName(o.k)} ×${o.n}</b>`,o.done?'Teslim edildi ✓':`Ödül ${fmt(o.rw)} · elinde ${have}`,
+      mkBtn(o.done?'✓':'Teslim',()=>{if(ok&&!o.done){addInv(o.k,-o.n);SAVE.money+=o.rw;SAVE.sip[i]=o.k+','+o.n+','+o.rw+',1';SND.coin();toast('Sipariş teslim edildi +'+fmt(o.rw),2200);SAVE.cnt.siparis=(SAVE.cnt.siparis||0)+1;hudDirty=true;checkBadges();openMarket()}},o.done||!ok))}
+}
+/* rozetler */
+const BADGES=[
+ {id:'b1',n:'İlk Hasat',d:'1 hasat yap',chk:()=>SAVE.cnt.harvest>=1},
+ {id:'b2',n:'Tarla Ustası',d:'50 hasat',chk:()=>SAVE.cnt.harvest>=50},
+ {id:'b3',n:'Bereket',d:'200 hasat',chk:()=>SAVE.cnt.harvest>=200},
+ {id:'b4',n:'Tüccar',d:'100 ürün sat',chk:()=>SAVE.cnt.sold>=100},
+ {id:'b5',n:'Zengin Çiftçi',d:'₺5000 paran olsun',chk:()=>SAVE.money>=5000},
+ {id:'b6',n:'Su Taşıyıcı',d:'100 kez sula',chk:()=>SAVE.cnt.water>=100},
+ {id:'b7',n:'Toprak Dostu',d:'100 kare sür',chk:()=>SAVE.cnt.plow>=100},
+ {id:'b8',n:'Ekim Ustası',d:'100 tohum ek',chk:()=>SAVE.cnt.plant>=100},
+ {id:'b9',n:'Tarım Seviye 5',d:'Seviye 5\'e ulaş',chk:()=>level()>=5},
+ {id:'b10',n:'Tarım Seviye 10',d:'Seviye 10\'a ulaş',chk:()=>level()>=10},
+ {id:'b11',n:'Mimar',d:'3 bina inşa et',chk:()=>Object.keys(SAVE.bld).filter(k=>SAVE.bld[k]).length>=3},
+ {id:'b12',n:'Çiftlik Kralı',d:'Tüm binalar',chk:()=>BKEYS.every(k=>hasB(k))},
+ {id:'b13',n:'Hayvanseverler',d:'6 hayvan sahip ol',chk:()=>W.anim&&W.anim.length>=6},
+ {id:'b14',n:'Sipariş Kurdu',d:'5 sipariş teslim et',chk:()=>(SAVE.cnt.siparis||0)>=5},
+ {id:'b15',n:'Bir Yıl',d:'Oyunda 1 yıl geçir (24 gün)',chk:()=>SAVE.day>=25},
+ {id:'b16',n:'Gün 50',d:'50. güne ulaş',chk:()=>SAVE.day>=50},
+ {id:'b17',n:'Balıkçı',d:'Mazot ve bakım: traktör kullan',chk:()=>(SAVE.wear||0)>0||SAVE.fuel<100},
+ {id:'b18',n:'Çok Yönlü',d:'8 farklı ürün envanterde',chk:()=>CKEYS.filter(k=>inv(k)>0).length>=8},
+ {id:'b19',n:'Zengin Sofra',d:'Ekmek ve peynir ürettir',chk:()=>(SAVE.cnt.fir||0)>=1||inv('ekmek')+inv('peynir')>0},
+ {id:'b20',n:'Köyün Gururu',d:'10 rozet topla',chk:()=>Object.keys(SAVE.rz||{}).length>=10}
+];
+function checkBadges(){if(!SAVE.rz)SAVE.rz={};BADGES.forEach(b=>{if(!SAVE.rz[b.id]&&b.chk()){SAVE.rz[b.id]=1;SAVE.money+=100;SND.ok();toast('🏅 Rozet: '+b.n+' +₺100',3000);hudDirty=true}})}
+function drawBadges(L){const n=Object.keys(SAVE.rz||{}).length;rowUI(L,'🏅 <b>Rozetler</b> ('+n+'/'+BADGES.length+')','Her rozet +₺100 verir',null);BADGES.forEach(b=>{const has=SAVE.rz&&SAVE.rz[b.id];rowUI(L,(has?'🏅 ':'🔒 ')+'<b>'+b.n+'</b>',b.d,null)})}
+/* sipariş yenileme (host) + rozet kontrolü */
+function dayStage8(){if(!SAVE.sip||SAVE.day-(SAVE.sipDay||0)>=3){genOrders();toast('📦 Yeni siparişler panoda',2800)}}
+setInterval(()=>{if(typeof gameOn!=='undefined'&&gameOn&&!PAUSED){try{checkBadges()}catch(e){}}},4000);
 
 /* ---------- girdi ---------- */
 const WLIM=1.0;
@@ -1658,16 +1705,18 @@ function MPinit(ad){
   window.MPAD={
     skey:()=>SKEY,
     isNum:p=>/^(money|xp|inv\/|cnt\/)/.test(p),
-    hostOnly:p=>p==='day'||p==='season'||p==='year',
-    flat(){const o={};['money','xp','day','season','year'].forEach(k=>o[k]=SAVE[k]);['inv','cnt','bld','qd','nq','upg','mk'].forEach(g=>walk(SAVE[g],g+'/',o));W.tiles.forEach((T,i)=>{o['tiles/'+i]=enc(T)});return o},
+    hostOnly:p=>p==='day'||p==='season'||p==='year'||p==='wth/type',
+    flat(){const o={};if(W.pen){syncAnimalSave();AKEYS.forEach(k=>(SAVE.an[k]||[]).forEach((a,i)=>{o['an/'+k+'/'+i]=a[0]+','+a[1]}))}o['wth/type']=WTH.type;['money','xp','day','season','year'].forEach(k=>o[k]=SAVE[k]);['inv','cnt','bld','qd','nq','upg','mk','sip','rz'].forEach(g=>walk(SAVE[g],g+'/',o));W.tiles.forEach((T,i)=>{o['tiles/'+i]=enc(T)});return o},
     get:p=>gp(SAVE,p),
     put(p,v){
       if(p.startsWith('tiles/')){const T=W.tiles[+p.slice(6)];if(!T)return;Object.assign(T,dec(v));refreshTile(T);return}
       if(p==='season'&&v!==SAVE.season){SAVE.season=v;try{seasonChange()}catch(e){}return}
       if(p.startsWith('bld/')){const k=p.slice(4);const had=!!SAVE.bld[k];SAVE.bld[k]=v;if(v&&!had&&typeof placeStruct==='function'){try{placeStruct(k,true)}catch(e){}}return}
+      if(p==='wth/type'){WTH.type=v;WTH.target=v==='clear'?0:v==='fog'?.6:1;return}
+      if(p.startsWith('an/')){const q=p.split('/'),k=q[1],i=+q[2],f=String(v).split(',');if(!W.pen)return;let arr=W.anim.filter(a=>a.type===k);while(arr.length<=i){spawnAnimal(k,0,0);arr=W.anim.filter(a=>a.type===k)}arr[i].fed=f[0]==='1';arr[i].prod=f[1]==='1';return}
       sp(SAVE,p,v)},
     after(){hudDirty=true},
-    treeToSave(T){const s=JSON.parse(JSON.stringify(T));if(T.tiles){const arr=[];for(const i in T.tiles){const d=dec(T.tiles[i]);arr[+i]=[d.s,d.crop,d.age,d.w,d.fert,d.st]}s.tiles=arr}return s}
+    treeToSave(T){const s=JSON.parse(JSON.stringify(T));if(T.an){s.an={};for(const k in T.an){const arr=[];for(const i in T.an[k]){const f=String(T.an[k][i]).split(',');arr[+i]=[+f[0],+f[1]]}s.an[k]=arr}}if(T.tiles){const arr=[];for(const i in T.tiles){const d=dec(T.tiles[i]);arr[+i]=[d.s,d.crop,d.age,d.w,d.fert,d.st]}s.tiles=arr}return s}
   };
 })();
 
