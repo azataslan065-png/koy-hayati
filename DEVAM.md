@@ -12,3 +12,9 @@ Repo: koy-hayati (henüz açılmadı)  Dal: wip/ilk-surum
 Aşama 6 bitti. Aşama 5 bitti (nehir+köprü, göl, kasaba+dükkân, balıkçılık, avcılık, harita sekmesi). Sıradaki: Aşama 6 (fotoğraf modu/drone, kalite ayarları, bulut kayıt, gamepad). Aşama 4 bitti (4 köylü: Hasan/Ayşe/Kemal/Mehmet, rutin, konuşma, 20 köylü görevi). Aşama 3 bitti (fiyat dinamiği, pazar günü, 5 yapı: sera/su kulesi/yemlik/değirmen/ağıl). Aşama 2 bitti (tavuk/inek/koyun, yem, ürün toplama, fırın: ekmek+peynir). Telefonda test edilmedi. Kaynak: koy/ (k1-k5.js, template.html, build.py).
 ## Notlar
 Hayvan resmi olarak domuz yok. Önce test sürümü; kök sürüme onay olmadan dokunma.
+
+## Aşama 7 (tamam)
+- [x] 8 yeni ürün (16 ürün), mazot + aşınma (Pazar'dan mazot/bakım), günlük görev, 12 günde bir Hasat Festivali (+%30 fiyat, flamalar)
+## Çok oyunculu (Firebase Realtime DB, REST+SSE)
+- [x] k6mp.js: oda kodu, oyuncular, sohbet, emoji. DB adresi `index.html` içindeki `window.MP_DB={test:"",kok:""}` — test klasörü `test`, kök `kok` adresini kullanır (ayrı DB)
+- [ ] Firebase adreslerini yaz + `database.rules.json` kurallarını yayınla

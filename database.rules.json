@@ -1,0 +1,28 @@
+{
+  "rules": {
+    "odalar": {
+      "$oda": {
+        ".validate": "$oda.matches(/^[A-Z0-9]{1,12}$/)",
+        ".read": true,
+        "o": {
+          "$uid": {
+            ".write": true,
+            ".validate": "newData.hasChildren(['n','x','z','t']) && newData.child('n').isString() && newData.child('n').val().length <= 16 && newData.child('x').isNumber() && newData.child('z').isNumber() && newData.child('t').isNumber()"
+          }
+        },
+        "m": {
+          "$id": {
+            ".write": true,
+            ".validate": "newData.hasChildren(['u','n','x','ts']) && newData.child('x').isString() && newData.child('x').val().length <= 80 && newData.child('n').isString() && newData.child('n').val().length <= 16"
+          }
+        },
+        "$diger": {
+          ".validate": false
+        }
+      }
+    },
+    "$bilinmeyen": {
+      ".validate": false
+    }
+  }
+}
