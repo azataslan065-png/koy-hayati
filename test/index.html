@@ -678,7 +678,7 @@ function updStructs(dt){
 /* ---------- fiyat dinamiği ---------- */
 function mhash(k){let h=0;for(let i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))%97;return h}
 function trendAt(k,day){return 1+.2*Math.sin(day*.9+mhash(k))+.08*Math.sin(day*2.3+mhash(k)*2)}
-const festMul=()=>(typeof isFest==='function'&&isFest())?1.3:1;
+const festMul=()=>((typeof isFest==='function'&&isFest())?1.3:1)*(SAVE.upg&&SAVE.upg.kamyon?1.05:1);
 const isMarketDay=()=>(SAVE.day%6)===0;
 function baseOf(k){return CROPS[k]?CROPS[k].sell:PRODS[k]?PRODS[k].sell:k==='tas'?4:0}
 const shopF=k=>SHOP?(FHK.includes(k)?1.25:1.08):1;
@@ -901,7 +901,7 @@ function openMarket(tab){
     [...CKEYS,'yumurta','sut','yun','peynir','ekmek',...FHK,'tas'].forEach(k=>{const n=inv(k);if(n<1)return;any=true;const pr=sellPrice(k);rowUI(L,`${CROPS[k]?CROPS[k].ic:PRODS[k]?PRODS[k].ic:'🪨'} <b>${itemName(k)}</b> ×${n}`,`${priceTag(k)} Tanesi ${fmt(pr)} · ${demandTxt(k)}`,(()=>{const w=document.createElement('span');w.style.cssText='display:flex;gap:6px';const sell=q=>{const t=sellQty(k,q);SAVE.money+=t;SAVE.cnt.sold+=q;SAVE.cnt.earn+=t;addInv(k,-q);SND.coin();hudDirty=true;checkQuests();openMarket()};w.appendChild(mkBtn('1 sat',()=>sell(1)));w.appendChild(mkBtn('Hepsi',()=>sell(n)));return w})())});
     if(!any)rowUI(L,'Satacak ürünün yok','Önce hasat et');}
   if(marketTab==='sip'){drawOrders(L)}
-  if(marketTab==='gel'){
+  if(marketTab==='gel'){drawTruckShop(L);
     {const oc=[400,1000,2200],ol=SAVE.upg.olta||0;rowUI(L,'🎣 <b>Olta</b> (Sv '+ol+'/3)','Daha uzun ısırma süresi, nadir balık şansı',mkBtn(ol>=3?'MAKS':fmt(oc[ol]),()=>{if(SAVE.money>=oc[ol]){SAVE.money-=oc[ol];SAVE.upg.olta=ol+1;SND.coin();hudDirty=true;openMarket()}},ol>=3||SAVE.money<oc[ol]))}
     BKEYS.forEach(k=>{const d=BLD[k],has=hasB(k);rowUI(L,`${d.ic} <b>${d.n}</b>`,d.d,mkBtn(has?'✓ Yapıldı':fmt(d.cost),()=>{if(buildStruct(k))openMarket()},has||SAVE.money<d.cost))});
     const kc=[300,700,1500],kl=SAVE.upg.kova;rowUI(L,'🪣 <b>Büyük kova</b> (kapasite '+SAVE.wcap+')',kl>=3?'Maksimum':'Daha çok kare sula',mkBtn(kl>=3?'MAKS':fmt(kc[kl]),()=>{if(SAVE.money>=kc[kl]){SAVE.money-=kc[kl];SAVE.upg.kova++;SAVE.wcap+=15;SAVE.wcur=SAVE.wcap;SND.coin();hudDirty=true;openMarket()}},kl>=3||SAVE.money<kc[kl]));
@@ -1289,6 +1289,30 @@ function drawBadges(L){const n=Object.keys(SAVE.rz||{}).length;rowUI(L,'🏅 <b>
 function dayStage8(){if(!SAVE.sip||SAVE.day-(SAVE.sipDay||0)>=3){genOrders();toast('📦 Yeni siparişler panoda',2800)}}
 setInterval(()=>{if(typeof gameOn!=='undefined'&&gameOn&&!PAUSED){try{checkBadges()}catch(e){}}},4000);
 
+/* ---------- AŞAMA 9: kamyonet (hızlı taşıma, +%5 toplu satış) ---------- */
+let TRUCK=null,vmode='tractor';
+try{vmode=localStorage.getItem('koy_vmode')==='truck'?'truck':'tractor'}catch(e){}
+function buildTruck(){
+  const g=new THREE.Group(),blue=0x2a6ac4,dark=0x222a32;
+  bx(1.5,.7,1.5,blue,1.5,1.0,0,g);bx(1.2,.9,1.45,blue,1.2,1.7,0,g);bx(.12,.55,1.3,0x9ec8e8,1.85,1.8,0,g);   // kabin + cam
+  bx(2.4,.45,1.5,0x6a6a72,-.9,.85,0,g);bx(2.4,.5,.1,blue,-.9,1.3,.72,g);bx(2.4,.5,.1,blue,-.9,1.3,-.72,g);bx(.1,.5,1.5,blue,-2.1,1.3,0,g); // kasa
+  [[1.35,.8],[1.35,-.8],[-1.4,.8],[-1.4,-.8]].forEach(q=>{const w=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.4,12),new THREE.MeshStandardMaterial({color:dark}));w.rotation.x=Math.PI/2;w.position.set(q[0],.5,q[1]);g.add(w)});
+  g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g;
+}
+function setVehMode(m){
+  if(m==='truck'&&!(SAVE.upg&&SAVE.upg.kamyon))m='tractor';
+  vmode=m;try{localStorage.setItem('koy_vmode',m)}catch(e){}
+  if(!TRUCK){TRUCK=buildTruck();TR.obj.add(TRUCK)}
+  TR.obj.children.forEach(c=>{if(c!==TRUCK)c.visible=(m==='tractor')});TRUCK.visible=(m==='truck');
+  if(m==='truck'){TR.max=14;TR.turn=1.0;TR.acc=5.2;TR.L=2.6}else{TR.max=7.5;TR.turn=1.25;TR.acc=3.4;TR.L=2.2}
+}
+function vehLabel(){return vmode==='truck'?'🚚 Kamyonet':'🚜 Traktör'}
+function drawTruckShop(L){
+  const has=SAVE.upg&&SAVE.upg.kamyon;
+  rowUI(L,'🚚 <b>Kamyonet</b>','Traktörden 2 kat hızlı; pazara hızlı gidiş. Sahibi olunca tüm satışlar +%5 (ortak). Çok oyunculuda ortak alınır.',mkBtn(has?'✓ Alındı':fmt(1500),()=>{if(SAVE.money>=1500&&!has){SAVE.money-=1500;SAVE.upg.kamyon=1;SND.ok();toast('Kamyonet alındı! Bu menüden araç seç',3000);hudDirty=true;openMarket('gel')}},has||SAVE.money<1500));
+  if(has)rowUI(L,'🔁 <b>Araç seç</b>','Şu an: '+vehLabel()+(driving?' (inince değiştir)':''),mkBtn(vmode==='truck'?'Traktör yap':'Kamyonet yap',()=>{if(driving){toast('Önce araçtan in',1500);return}setVehMode(vmode==='truck'?'tractor':'truck');openMarket('gel')},driving));
+}
+
 /* ---------- girdi ---------- */
 const WLIM=1.0;
 const IN={jx:0,jy:0,keys:{},act:false,actEdge:false,camYaw:Math.PI/2,camPitch:.45,camDist:9,userTime:0,gasH:false,brkH:false,gasV:0,brakeV:0,steerV:0,wheel:0,wheelDrag:false,hb:false,fps:false};
@@ -1492,7 +1516,8 @@ function startGame(){
   bar.style.width='100%';txt.textContent='Hazır';$('loadwrap').style.display='none';
   const prog=SAVE.cnt.plow>0||SAVE.day>1||SAVE.cnt.plant>0;$('bgo').textContent=prog?'▶ DEVAM ET':'▶ OYNA';$('bgo').style.display='block';$('bnew').style.display=prog?'block':'none';
   $('bgo').onclick=startGame;
-  MPinit({...MPAD,rate:4.8,getTime:()=>SAVE.time,setTime:v=>{SAVE.time=v;hudDirty=true},scene,glb,fitObj,getH,toast,THREE,local:()=>driving?{x:TR.x,z:TR.z,ry:TR.yaw,s:Math.abs(TR.sp||0),icon:'🚜'}:{x:P.x,z:P.z,ry:Math.atan2(Math.cos(P.h),-Math.sin(P.h)),s:P.sp,icon:''}});$('pmp').onclick=()=>{mpOpen()};
+  setVehMode(vmode);
+  MPinit({...MPAD,rate:4.8,getTime:()=>SAVE.time,setTime:v=>{SAVE.time=v;hudDirty=true},scene,glb,fitObj,getH,toast,THREE,local:()=>driving?{x:TR.x,z:TR.z,ry:TR.yaw,s:Math.abs(TR.sp||0),icon:vmode==='truck'?'🚚':'🚜'}:{x:P.x,z:P.z,ry:Math.atan2(Math.cos(P.h),-Math.sin(P.h)),s:P.sp,icon:''}});$('pmp').onclick=()=>{mpOpen()};
   window.__kh={MP,P,FREE,enterFree,exitFree,takePhoto,exportCode,pollPad,waterNear,fishAction,shootAction,FISH,drawMap,TOWN,LAKE,RIV,BRZ,NPCS,NQ,openTalk,nqNext,nqProg,npcNear,buildStruct,hasB,BKEYS,sellQty,unitPrice,penAction,buyAnimal,aCount,loadAnimals,SAVE,P,TR,W,IN,WTH,startGame,useTool,tileAt,dayEnd,openMarket,openBag,toggleVeh,doAction,CROPS,get driving(){return driving},targetTile,nearInfo,envUpdate};
   requestAnimationFrame(frame);
 })();

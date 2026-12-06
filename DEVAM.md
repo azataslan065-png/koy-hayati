@@ -23,3 +23,11 @@ Hayvan resmi olarak domuz yok. Önce test sürümü; kök sürüme onay olmadan 
 - [x] Sipariş panosu (Pazar → Sipariş; her 3 günde yeni, ortak), 20 rozet (Çanta → Rozet, her biri +₺100)
 - [x] Çok oyunculu tam ortak: hayvanlar, hava, siparişler, rozetler (Şehir Kurma'da şantiye: kazı, temel, duvar, aşama)
 - [ ] Sonraki fikirler: kamyonet/römork, 300+ görev, mağara/şelale, ses tasarımı
+
+## Aşama 9 (tamam)
+- [x] Kamyonet (₺1500, Pazar → Yatırım; 2 kat hız, +%5 satış, araç seçimi)
+## Fikir listesi (sırayla yapılacak)
+- Köy: ortak haftalık çiftlik görevleri, mağara + şelale + maden (taş/kömür), mevsim festivalleri + sıralama, römork, 300+ görev
+- Şehir: yeni iş türleri (yol, köprü, apartman) ve iki kişilik görev bölüşümü, araç/personel alımı ortak
+- İkisi: haritada "buraya gel" işareti, hazır hızlı mesajlar, çevrimiçi oyuncu listesi (kim ne işle meşgul)
+- Tek oyunculu: Köy'de çırak/yardımcı NPC'ler (otomatik sulama/hasat), Şehir'de rakip müteahhit ve ihale sistemi
