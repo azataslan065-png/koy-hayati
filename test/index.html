@@ -343,7 +343,7 @@ function buildGrass(){
 }
 function tintGrass(s){const c=[0x7cc040,0x5fa030,0xb0963a,0xdfe8ee][s];grassMat.color.copy(C(c))}
 function inField(x,z,pad){for(const f of W.fields){if(x>f.x0-pad&&x<f.x0+f.cols*f.ts+pad&&z>f.z0-pad&&z<f.z0+f.rows*f.ts+pad)return true}return false}
-function nearBuilding(x,z){if(W.pen&&Math.abs(x-W.pen.x)<W.pen.hw+2&&Math.abs(z-W.pen.z)<W.pen.hd+2)return true;for(const c of W.col){if(c.hw>=2&&Math.abs(x-c.x)<c.hw+2&&Math.abs(z-c.z)<c.hd+2)return true}return false}
+function nearBuilding(x,z){if(W.fields[3]&&Math.abs(x-62)<9&&Math.abs(z-11.5)<7)return true;if(W.pen&&Math.abs(x-W.pen.x)<W.pen.hw+2&&Math.abs(z-W.pen.z)<W.pen.hd+2)return true;for(const c of W.col){if(c.hw>=2&&Math.abs(x-c.x)<c.hw+2&&Math.abs(z-c.z)<c.hd+2)return true}return false}
 /* gölet */
 let pond=null;
 function buildPond(){
@@ -413,11 +413,11 @@ function buildFields(){
   cropMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9,flatShading:true});windify(cropMat,.05);
   const base=new THREE.BoxGeometry(2.5,.05,2.5);const parts=[{g:base,col:0xffffff,y:.025}];for(let i=0;i<5;i++)parts.push({g:new THREE.BoxGeometry(2.3,.14,.2),col:0xffffff,x:0,z:-1+i*.5,y:.07});
   soilGeo=mergeParts(parts);rockGeo=new THREE.DodecahedronGeometry(.45,0);rockMat=new THREE.MeshStandardMaterial({color:C(0x8a8a86),roughness:1,flatShading:true});
-  const defs=[[-32,2],[-8,2],[16,2]];
-  defs.forEach((d,fi)=>{const f={x0:d[0],z0:d[1],cols:8,rows:6,ts:2.6,tiles:[]};
-    f.im=new THREE.InstancedMesh(soilGeo,new THREE.MeshStandardMaterial({vertexColors:false,roughness:1,color:0xffffff}),f.cols*f.rows);f.im.receiveShadow=true;f.im.frustumCulled=false;scene.add(f.im);
+  const defs=[[-32,2,8,6,2.6,0],[-8,2,8,6,2.6,0],[16,2,8,6,2.6,0],[56.4,7.6,4,3,2.6,1]];
+  defs.forEach((d,fi)=>{const f={x0:d[0],z0:d[1],cols:d[2],rows:d[3],ts:d[4],gh:!!d[5],locked:!!d[5],tiles:[]};
+    f.im=new THREE.InstancedMesh(soilGeo,new THREE.MeshStandardMaterial({vertexColors:false,roughness:1,color:0xffffff}),f.cols*f.rows);f.im.receiveShadow=true;f.im.frustumCulled=false;f.im.visible=!f.locked;scene.add(f.im);
     for(let r=0;r<f.rows;r++)for(let c=0;c<f.cols;c++){
-      const T={f,fi,c,r,id:W.tiles.length,x:f.x0+(c+.5)*f.ts,z:f.z0+(r+.5)*f.ts,s:0,crop:'',age:0,w:0,fert:60,st:((fi*48+r*8+c)*7919%100)<14?1:0,cm:null,rm:null};
+      const T={f,fi,c,r,id:W.tiles.length,x:f.x0+(c+.5)*f.ts,z:f.z0+(r+.5)*f.ts,s:0,crop:'',age:0,w:0,fert:60,st:(f.gh?0:((fi*48+r*8+c)*7919%100)<14?1:0),cm:null,rm:null};
       T.cm=new THREE.Mesh(cropGeo('bugday',1),cropMat);T.cm.position.set(T.x,.12,T.z);T.cm.visible=false;T.cm.castShadow=true;scene.add(T.cm);
       T.rm=new THREE.Mesh(rockGeo,rockMat);T.rm.position.set(T.x+(((c*13+r*7)%10)-5)*.1,.3,T.z+(((c*5+r*11)%10)-5)*.1);T.rm.scale.set(1,.8,1);T.rm.castShadow=true;T.rm.visible=false;scene.add(T.rm);
       f.tiles.push(T);W.tiles.push(T)}
@@ -466,7 +466,7 @@ function buildBuildings(){
   const cr=[0xe0482a,0x7ccb4a,0xf2c230];for(let i=0;i<3;i++){const c=bx(.9,.35,.7,0x9a7a52,-1.4+i*1.4,1.18,0,M);const t=new THREE.Mesh(new THREE.SphereGeometry(.3,8,6),mat(cr[i]));t.position.set(-1.4+i*1.4,1.5,0);M.add(t)}
   addCol(-2,32,2.6,1);W.market={x:-2,z:30.4};
   // sera (Greenhouse glb) — dekor
-  if(PROPS.Greenhouse){const g=PROPS.Greenhouse.clone(true);g.position.set(42,0,-8);g.rotation.y=-Math.PI/2;scene.add(g);addCol(42,-8,5,5)}
+
   if(PROPS.Mailbox){const m=PROPS.Mailbox.clone(true);m.position.set(-34,0,-12);scene.add(m)}
   if(PROPS.Bench){const m=PROPS['Bench'].clone(true);m.position.set(-24,0,-14);m.rotation.y=Math.PI;scene.add(m)}
   // çit hattı
@@ -562,7 +562,7 @@ function loadAnimals(){
 }
 function syncAnimalSave(){AKEYS.forEach(k=>SAVE.an[k]=W.anim.filter(a=>a.type===k).map(a=>[a.fed?1:0,a.prod?1:0]))}
 const aCount=k=>W.anim.filter(a=>a.type===k).length;
-function buyAnimal(k){const d=ANI[k];if(aCount(k)>=d.max)return false;if(SAVE.money<d.buy)return false;SAVE.money-=d.buy;spawnAnimal(k,0,0);syncAnimalSave();SND[d.snd]&&SND[d.snd]();return true}
+function buyAnimal(k){const d=ANI[k];if(aCount(k)>=maxA(k))return false;if(SAVE.money<d.buy)return false;SAVE.money-=d.buy;spawnAnimal(k,0,0);syncAnimalSave();SND[d.snd]&&SND[d.snd]();return true}
 function updAnimals(dt){
   const p=W.pen;if(!p)return;const night=SAVE.time<6*60||SAVE.time>20*60;
   W.anim.forEach(a=>{
@@ -586,13 +586,72 @@ function penAction(){
   if(Object.keys(got).length){SND.harvest();addXP(2*Object.keys(got).length);SAVE.cnt.prod=(SAVE.cnt.prod||0)+Object.values(got).reduce((a,b)=>a+b,0)}else if(fed)SND.plant();else SND.beep();
   toast(parts.join(' · ')||'Yapılacak bir şey yok',2400);checkQuests();hudDirty=true;
 }
-function animalsDayEnd(){W.anim.forEach(a=>{if(a.fed){a.prod=true;a.fed=false}})}
+function animalsDayEnd(){W.anim.forEach(a=>{if(a.fed){a.prod=true;a.fed=false}});if(hasB('yemlik'))W.anim.forEach(a=>{if(inv('yem')>0){addInv('yem',-1);a.fed=true}})}
+
+/* ---------- AŞAMA 3: yapılar ---------- */
+const BLD={
+ sera:{n:'Sera',ic:'🏡',cost:3500,d:'Mevsimden bağımsız 12 karelik ek tarla'},
+ sulama:{n:'Su Kulesi',ic:'💧',cost:2000,d:'Her sabah sürülü tüm kareler sulanır'},
+ yemlik:{n:'Otomatik Yemlik',ic:'🌿',cost:1500,d:'Her gün hayvanları çantandaki yemle besler'},
+ degirmen:{n:'Değirmen',ic:'🌬️',cost:2500,d:'Fırın ekmek verimi +1 (2→3)'},
+ agil:{n:'Ağıl Genişletme',ic:'🐄',cost:1800,d:'Her hayvan türünde +2 kapasite'}};
+const BKEYS=Object.keys(BLD);
+const hasB=k=>!!(SAVE.bld&&SAVE.bld[k]);
+const maxA=k=>ANI[k].max+(hasB('agil')?2:0);
+W.bld={};W.growing=[];
+function mkSera(){
+  const f=W.fields[3],cx=f.x0+f.cols*f.ts/2,cz=f.z0+f.rows*f.ts/2,hw=f.cols*f.ts/2+.8,hd=f.rows*f.ts/2+.8;W.gh={x:cx,z:cz,hw,hd};
+  const G=new THREE.Group();G.position.set(cx,0,cz);scene.add(G);
+  const glass=new THREE.MeshStandardMaterial({color:C(0xcfeeff),transparent:true,opacity:.22,roughness:.1,metalness:.1,depthWrite:false,side:THREE.DoubleSide});
+  const fr=mat(0xe8eef0,.5);const add=(g,m,x,y,z,rx,rz)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);if(rx)o.rotation.x=rx;if(rz)o.rotation.z=rz;G.add(o);return o};
+  add(new THREE.BoxGeometry(hw*2,2.2,.05),glass,0,1.1,-hd);add(new THREE.BoxGeometry(hw*2,2.2,.05),glass,0,1.1,hd);
+  add(new THREE.BoxGeometry(.05,2.2,hd*2),glass,-hw,1.1,0);add(new THREE.BoxGeometry(.05,2.2,hd*2),glass,hw,1.1,0);
+  const rl=Math.hypot(hd,1.3);const ang=Math.atan2(1.3,hd);
+  add(new THREE.BoxGeometry(hw*2,.05,rl),glass,0,2.2+.65,-hd/2,ang,0);add(new THREE.BoxGeometry(hw*2,.05,rl),glass,0,2.2+.65,hd/2,-ang,0);
+  for(const x of[-hw,hw])for(const z of[-hd,0,hd])add(new THREE.BoxGeometry(.12,2.2,.12),fr,x,1.1,z);
+  for(const z of[-hd,hd])add(new THREE.BoxGeometry(hw*2,.1,.1),fr,0,2.2,z);add(new THREE.BoxGeometry(hw*2,.1,.1),fr,0,3.5,0);
+  for(const x of[-hw,0,hw])add(new THREE.BoxGeometry(.1,.1,hd*2),fr,x,2.2,0);
+  return G}
+function mkTower(){const G=new THREE.Group();G.position.set(-40,0,-6);scene.add(G);
+  for(const [x,z]of[[-.9,-.9],[.9,-.9],[-.9,.9],[.9,.9]])bx(.2,5,.2,0x6a6f78,x,2.5,z,G);bx(2.6,.2,2.6,0x5a5f68,0,3.4,0,G);
+  const t=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.5,2,14),mat(0x5a8fc0,.5));t.position.y=5;t.castShadow=true;G.add(t);
+  const r=new THREE.Mesh(new THREE.ConeGeometry(1.7,.9,14),mat(0x8a4a2a));r.position.y=6.4;G.add(r);addCol(-40,-6,1.4,1.4);return G}
+function mkYemlik(){const G=new THREE.Group();G.position.set(W.pen.x-W.pen.hw+10,0,W.pen.z+W.pen.hd-3);scene.add(G);
+  bx(3.6,.6,1,0x7a5a3a,0,.3,0,G);bx(3.2,.3,.7,0xe0c060,0,.7,0,G);for(let i=0;i<3;i++)bx(.9,.7,.7,0xd8b858,-1.2+i*1.2,.35,1.5,G);
+  bx(.15,1.2,.15,0x6a4a2a,-1.6,.6,-.8,G);bx(.15,1.2,.15,0x6a4a2a,1.6,.6,-.8,G);bx(3.6,.15,.7,0x8a6a3a,0,1.25,-.8,G);return G}
+function mkMill(){const G=new THREE.Group();G.position.set(-12,0,-31);scene.add(G);
+  const b=new THREE.Mesh(new THREE.CylinderGeometry(1.4,2.2,5.5,10),mat(0xe2d4b2));b.position.y=2.75;b.castShadow=true;G.add(b);
+  const r=new THREE.Mesh(new THREE.ConeGeometry(1.9,1.8,10),mat(0x8a3a2a));r.position.y=6.4;G.add(r);bx(.9,1.6,.2,0x4a3020,0,.8,2.1,G);
+  const H=new THREE.Group();H.position.set(0,4.6,1.5);G.add(H);for(let i=0;i<4;i++){const a=new THREE.Group();a.rotation.z=i*Math.PI/2;H.add(a);bx(.18,3.4,.08,0x6a4a2a,0,1.9,0,a);bx(.9,2,.04,0xf2ead2,.5,2.2,.05,a)}
+  G.userData.rot=H;addCol(-12,-31,2.2,2.2);return G}
+function placeStruct(k,anim){
+  let G=null;if(k==='sera'){W.fields[3].locked=false;W.fields[3].im.visible=true;W.tiles.forEach(T=>{if(T.f.gh)refreshTile(T)});G=W.glass?W.glass:null}
+  else if(k==='sulama')G=mkTower();else if(k==='yemlik')G=mkYemlik();else if(k==='degirmen')G=mkMill();
+  if(k==='sera'){G=mkSera();}
+  if(G){W.bld[k]=G;if(anim){G.scale.y=.05;W.growing.push({g:G,t:0});puff(G.position.x,.5,G.position.z,24,0xd0c8b0);SND.rock()}}
+}
+function buildStruct(k){const d=BLD[k];if(hasB(k)||SAVE.money<d.cost)return false;SAVE.money-=d.cost;SAVE.bld[k]=1;placeStruct(k,true);SND.ok();toast(d.n+' inşa edildi!',3000);say(d.n+' hazır!',1);hudDirty=true;checkQuests();return true}
+function loadStructs(){SAVE.bld=SAVE.bld||{};SAVE.mk=SAVE.mk||{};BKEYS.forEach(k=>{if(SAVE.bld[k])placeStruct(k,false)})}
+function updStructs(dt){
+  W.growing=W.growing.filter(o=>{o.t+=dt;const s=Math.min(1,o.t/2.2),e=1-Math.pow(1-s,3);o.g.scale.y=Math.max(.05,e);return s<1});
+  const m=W.bld.degirmen;if(m)m.userData.rot.rotation.z+=dt*(.6+WTH.r*.6);
+}
+/* ---------- fiyat dinamiği ---------- */
+function mhash(k){let h=0;for(let i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))%97;return h}
+function trendAt(k,day){return 1+.2*Math.sin(day*.9+mhash(k))+.08*Math.sin(day*2.3+mhash(k)*2)}
+const isMarketDay=()=>(SAVE.day%6)===0;
+function baseOf(k){return CROPS[k]?CROPS[k].sell:PRODS[k]?PRODS[k].sell:k==='tas'?4:0}
+function unitPrice(k){return baseOf(k)*priceMul()*trendAt(k,SAVE.day)*(isMarketDay()?1.2:1)*((SAVE.mk&&SAVE.mk[k])||1)}
+function sellQty(k,n){let tot=0,mk=(SAVE.mk&&SAVE.mk[k])||1;for(let i=0;i<n;i++){tot+=Math.round(baseOf(k)*priceMul()*trendAt(k,SAVE.day)*(isMarketDay()?1.2:1)*mk);mk=Math.max(.5,mk*.97)}SAVE.mk[k]=mk;return tot}
+function marketDayEnd(){Object.keys(SAVE.mk||{}).forEach(k=>{SAVE.mk[k]+=(1-SAVE.mk[k])*.35})}
+function priceTag(k){const a=trendAt(k,SAVE.day),b=trendAt(k,SAVE.day-1);return a>b+.01?'▲':a<b-.01?'▼':'■'}
+function demandTxt(k){const m=(SAVE.mk&&SAVE.mk[k])||1;return m<.8?'talep düşük':m<.95?'talep orta':'talep iyi'}
 
 /* ---------- oyun durumu ---------- */
 const SET=Object.assign({vol:80,voice:1,ctrl:'pedal',sens:100,cam:100,q:1,wx:1},JSON.parse(localStorage.getItem('koyhayati_set')||'{}'));
 const saveSet=()=>{try{localStorage.setItem('koyhayati_set',JSON.stringify(SET))}catch(e){}};
 const SKEY='koyhayati1';
-let SAVE={money:300,day:1,time:7*60,season:0,year:1,inv:{seed_bugday:6,seed_havuc:5,seed_marul:4,gubre:2,yem:6},an:null,tiles:null,cnt:{plow:0,plant:0,harvest:0,sold:0,tplow:0,water:0,earn:0},qd:{},xp:0,tool:0,seedSel:'bugday',wcap:20,wcur:20,upg:{kova:0,hiz:0},px:-27,pz:-10,tr:null};
+let SAVE={money:300,day:1,time:7*60,season:0,year:1,bld:{},mk:{},inv:{seed_bugday:6,seed_havuc:5,seed_marul:4,gubre:2,yem:6},an:null,tiles:null,cnt:{plow:0,plant:0,harvest:0,sold:0,tplow:0,water:0,earn:0},qd:{},xp:0,tool:0,seedSel:'bugday',wcap:20,wcur:20,upg:{kova:0,hiz:0},px:-27,pz:-10,tr:null};
 try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(s){SAVE=Object.assign(SAVE,s);SAVE.inv=Object.assign({},s.inv);SAVE.cnt=Object.assign({plow:0,plant:0,harvest:0,sold:0,tplow:0,water:0,earn:0},s.cnt);SAVE.upg=Object.assign({kova:0,hiz:0},s.upg)}}catch(e){}
 const save=()=>{try{SAVE.px=P.x;SAVE.pz=P.z;if(W.pen)syncAnimalSave();SAVE.tiles=W.tiles.map(t=>[t.s,t.crop,t.age,t.w,t.fert,t.st]);localStorage.setItem(SKEY,JSON.stringify(SAVE))}catch(e){}};
 const inv=k=>SAVE.inv[k]||0;
@@ -615,14 +674,14 @@ function updHot(){
 }
 function cycleSeed(){const keys=CKEYS.filter(k=>inv('seed_'+k)>0);if(!keys.length){toast('Tohumun yok — Pazar\'dan al');return}const i=keys.indexOf(SAVE.seedSel);SAVE.seedSel=keys[(i+1)%keys.length];toast(CROPS[SAVE.seedSel].n+' tohumu',1000)}
 /* ---------- tarla işlemleri ---------- */
-function tileAt(x,z){for(const f of W.fields){const c=Math.floor((x-f.x0)/f.ts),r=Math.floor((z-f.z0)/f.ts);if(c>=0&&c<f.cols&&r>=0&&r<f.rows)return f.tiles[r*f.cols+c]}return null}
+function tileAt(x,z){for(const f of W.fields){if(f.locked)continue;const c=Math.floor((x-f.x0)/f.ts),r=Math.floor((z-f.z0)/f.ts);if(c>=0&&c<f.cols&&r>=0&&r<f.rows)return f.tiles[r*f.cols+c]}return null}
 function targetTile(){return tileAt(P.x+Math.cos(P.h)*1.7,P.z-Math.sin(P.h)*1.7)||tileAt(P.x,P.z)}
-function seasonOK(key){return CROPS[key].se[SAVE.season]===1}
+function seasonOK(key,T){return (T&&T.f.gh)||CROPS[key].se[SAVE.season]===1}
 function toolCheck(T){ // {ok,msg} araç bu kareye uygulanabilir mi
   const t=TOOLS[SAVE.tool];if(!T)return{ok:false};
   switch(t.id){
-    case 'capa':if(T.st)return{ok:false,msg:'Önce taşı kır'};if(SAVE.season===3)return{ok:false,msg:'Kışın toprak donmuş'};return{ok:T.s===0,msg:T.s?'Zaten sürülü':''};
-    case 'tohum':{const k=SAVE.seedSel;if(T.s!==1)return{ok:false,msg:T.s===0?'Önce toprağı sür':'Zaten ekili'};if(inv('seed_'+k)<1)return{ok:false,msg:'Tohum yok'};if(!seasonOK(k))return{ok:false,msg:CROPS[k].n+' bu mevsimde yetişmez'};return{ok:true}}
+    case 'capa':if(T.st)return{ok:false,msg:'Önce taşı kır'};if(SAVE.season===3&&!T.f.gh)return{ok:false,msg:'Kışın toprak donmuş'};return{ok:T.s===0,msg:T.s?'Zaten sürülü':''};
+    case 'tohum':{const k=SAVE.seedSel;if(T.s!==1)return{ok:false,msg:T.s===0?'Önce toprağı sür':'Zaten ekili'};if(inv('seed_'+k)<1)return{ok:false,msg:'Tohum yok'};if(!seasonOK(k,T))return{ok:false,msg:CROPS[k].n+' bu mevsimde yetişmez'};return{ok:true}}
     case 'kova':if(T.s<1)return{ok:false,msg:'Önce toprağı sür'};if(T.w)return{ok:false,msg:'Zaten sulu'};if(SAVE.wcur<1)return{ok:false,msg:'Kova boş — kuyudan doldur'};return{ok:true};
     case 'gubre':if(T.s<1)return{ok:false,msg:'Önce toprağı sür'};if(T.fert>=100)return{ok:false,msg:'Toprak zaten çok verimli'};if(inv('gubre')<1)return{ok:false,msg:'Gübren yok'};return{ok:true};
     case 'tirpan':return{ok:T.s===2&&T.crop&&cropStage(T)===3,msg:T.s===2?'Henüz olgunlaşmadı':'Hasat edilecek bir şey yok'};
@@ -657,6 +716,8 @@ const QUESTS=[
  {id:'q11',n:'İlk hayvan ürününü topla',chk:()=>(SAVE.cnt.prod||0)>=1,rw:150},
  {id:'q12',n:'Fırında ekmek yap',chk:()=>(SAVE.cnt.bake||0)>=1,rw:150},
  {id:'q13',n:'Bir inek satın al',chk:()=>W.anim&&aCount('inek')>=1,rw:300},
+ {id:'q14',n:'Bir yapı inşa et',chk:()=>BKEYS.some(hasB),rw:300},
+ {id:'q15',n:'Sera inşa et',chk:()=>hasB('sera'),rw:500},
  {id:'q10',n:'Tarım seviyesi 3',chk:()=>level()>=3,rw:400},
 ];
 function checkQuests(){QUESTS.forEach(q=>{if(!SAVE.qd[q.id]&&q.chk()){SAVE.qd[q.id]=1;SAVE.money+=q.rw;SND.ok();toast('Görev tamam: '+q.n+' +'+fmt(q.rw),3000);say('Görev tamam!',1.1);hudDirty=true}})}
@@ -664,17 +725,17 @@ function checkQuests(){QUESTS.forEach(q=>{if(!SAVE.qd[q.id]&&q.chk()){SAVE.qd[q.
 function dayEnd(){
   SAVE.day++;const ns=Math.floor(((SAVE.day-1)%24)/6),ny=1+Math.floor((SAVE.day-1)/24);
   W.tiles.forEach(T=>{
-    if(T.s===2&&T.crop){if(T.w||WTH.r>.5||SAVE.season===99){T.age++}}
-    T.w=WTH.r>.5?1:0;if(T.s===1&&T.fert<60&&!T.crop)T.fert=Math.min(60,T.fert+4);
+    if(T.s===2&&T.crop){if(T.w||(WTH.r>.5&&!T.f.gh)){T.age++}}
+    T.w=(WTH.r>.5&&!T.f.gh)||(hasB('sulama')&&T.s>=1)?1:0;if(T.s===1&&T.fert<60&&!T.crop)T.fert=Math.min(60,T.fert+4);
   });
   if(ns!==SAVE.season){SAVE.season=ns;SAVE.year=ny;seasonChange()}
   W.tiles.forEach(refreshTile);
-  if(SAVE.day%6===0)toast('Köy şenliği günü! (Şenlik yakında)',3000);
+  marketDayEnd();if(isMarketDay())toast('Pazar günü! Bugün fiyatlar %20 yüksek',3500);
   animalsDayEnd();save();hudDirty=true;checkQuests();
 }
 function seasonChange(){
   paintTerrain(SAVE.season);tintForest(SAVE.season);tintGrass(SAVE.season);
-  let dead=0;W.tiles.forEach(T=>{if(T.s===2&&T.crop&&!seasonOK(T.crop)){T.s=1;T.crop='';T.age=0;dead++}});
+  let dead=0;W.tiles.forEach(T=>{if(T.s===2&&T.crop&&!seasonOK(T.crop,T)){T.s=1;T.crop='';T.age=0;dead++}});
   toast(SEASON[SAVE.season]+' geldi!'+(dead?' '+dead+' ürün mevsim yüzünden kurudu.':''),3800);say(SEASON[SAVE.season]+' geldi!',1);
 }
 function pickWeather(){
@@ -767,12 +828,13 @@ function driveTractor(V,dt,active){
 /* ---------- pazar ve çanta arayüzü ---------- */
 const PROD_NAMES={tas:'Taş'};let marketTab='al',bagTab='cep';
 function itemName(k){if(k.startsWith('seed_'))return CROPS[k.slice(5)].n+' tohumu';if(k==='gubre')return'Gübre';if(CROPS[k])return CROPS[k].n;if(PRODS[k])return PRODS[k].n;return PROD_NAMES[k]||k}
-function sellPrice(k){if(PRODS[k])return Math.round(PRODS[k].sell*priceMul()*(.92+.16*Math.sin(SAVE.day*1.7+k.length)));return CROPS[k]?Math.round(CROPS[k].sell*priceMul()*(.9+.2*Math.sin(SAVE.day*1.3+k.length))):k==='tas'?4:0}
+function sellPrice(k){return Math.round(unitPrice(k))}
+function sellPriceOld(k){if(PRODS[k])return Math.round(PRODS[k].sell*priceMul()*(.92+.16*Math.sin(SAVE.day*1.7+k.length)));return CROPS[k]?Math.round(CROPS[k].sell*priceMul()*(.9+.2*Math.sin(SAVE.day*1.3+k.length))):k==='tas'?4:0}
 function rowUI(parent,l,sub,btn){const d=document.createElement('div');d.className='row';d.innerHTML=`<div>${l}${sub?`<small>${sub}</small>`:''}</div>`;if(btn)d.appendChild(btn);parent.appendChild(d)}
 function mkBtn(t,f,dis){const b=document.createElement('button');b.className='go';b.textContent=t;b.disabled=!!dis;b.onclick=()=>{f();SND.click()};return b}
 function openMarket(tab){
   if(tab)marketTab=tab;if(!PAUSED)pauseFor('market');
-  const tb=$('mtabs');tb.innerHTML='';[['al','Tohum'],['hay','Hayvan'],['uret','Fırın'],['sat','Sat'],['gel','Geliştir']].forEach(([k,n])=>{const b=document.createElement('button');b.textContent=n;if(k===marketTab)b.classList.add('sel');b.onclick=()=>openMarket(k);tb.appendChild(b)});
+  const tb=$('mtabs');tb.innerHTML='';[['al','Tohum'],['hay','Hayvan'],['uret','Fırın'],['sat','Sat'],['gel','Yatırım']].forEach(([k,n])=>{const b=document.createElement('button');b.textContent=n;if(k===marketTab)b.classList.add('sel');b.onclick=()=>openMarket(k);tb.appendChild(b)});
   const L=$('mlist');L.innerHTML='';rowUI(L,'<b>Paran</b>',null,(()=>{const s=document.createElement('b');s.style.color='#ffe27a';s.textContent=fmt(SAVE.money);return s})());
   if(marketTab==='al'){
     CKEYS.forEach(k=>{const d=CROPS[k],pr=d.seed*5;rowUI(L,`${d.ic} <b>${d.n} tohumu</b> ×5`,`${d.days} gün · ${d.se.map((v,i)=>v?SEASON[i]:'').filter(Boolean).join(', ')} · elinde ${inv('seed_'+k)}`,mkBtn(fmt(pr),()=>{if(SAVE.money>=pr){SAVE.money-=pr;addInv('seed_'+k,5);SND.coin();hudDirty=true;openMarket()}},SAVE.money<pr))});
@@ -780,15 +842,16 @@ function openMarket(tab){
   }
   if(marketTab==='hay'){
     rowUI(L,'🌿 <b>Yem</b> ×5','Hayvanlar günde 1 yem yer · elinde '+inv('yem'),mkBtn(fmt(40),()=>{if(SAVE.money>=40){SAVE.money-=40;addInv('yem',5);SND.coin();hudDirty=true;openMarket()}},SAVE.money<40));
-    AKEYS.forEach(k=>{const d=ANI[k],n=aCount(k);rowUI(L,`${d.ic} <b>${d.n}</b> (${n}/${d.max})`,`Günlük: ${d.pic} ${d.pn} · yemlenirse üretir`,mkBtn(n>=d.max?'DOLU':fmt(d.buy),()=>{if(buyAnimal(k)){hudDirty=true;checkQuests();openMarket()}},n>=d.max||SAVE.money<d.buy))});
+    AKEYS.forEach(k=>{const d=ANI[k],n=aCount(k),mx=maxA(k);rowUI(L,`${d.ic} <b>${d.n}</b> (${n}/${mx})`,`Günlük: ${d.pic} ${d.pn} · yemlenirse üretir`,mkBtn(n>=mx?'DOLU':fmt(d.buy),()=>{if(buyAnimal(k)){hudDirty=true;checkQuests();openMarket()}},n>=mx||SAVE.money<d.buy))});
     rowUI(L,'Ağıl: köyün doğusunda','Yemle ve ürünü topla (TOPLA düğmesi)',null)}
   if(marketTab==='uret'){const near=W.oven&&Math.hypot(P.x-W.oven.x,P.z-W.oven.z)<7;
     if(!near)rowUI(L,'<b>Fırının yanına git</b>','Fırın: evin sağında, küçük taş ev',null);
-    RECIPES.forEach(r=>{const need=Object.keys(r.need),ok=need.every(k=>inv(k)>=r.need[k]);rowUI(L,`${r.ic} <b>${r.n}</b> ×${r.out}`,need.map(k=>itemName(k)+' '+inv(k)+'/'+r.need[k]).join(' · '),mkBtn('Üret',()=>{need.forEach(k=>addInv(k,-r.need[k]));addInv(r.id,r.out);SAVE.cnt.bake=(SAVE.cnt.bake||0)+1;addXP(r.xp);SND.harvest();toast('+'+r.out+' '+r.n,1200);hudDirty=true;checkQuests();openMarket()},!near||!ok))})}
-  if(marketTab==='sat'){let any=false;
-    [...CKEYS,'yumurta','sut','yun','peynir','ekmek','tas'].forEach(k=>{const n=inv(k);if(n<1)return;any=true;const pr=sellPrice(k);rowUI(L,`${CROPS[k]?CROPS[k].ic:PRODS[k]?PRODS[k].ic:'🪨'} <b>${itemName(k)}</b> ×${n}`,`Tanesi ${fmt(pr)}`,mkBtn('Hepsini sat '+fmt(pr*n),()=>{SAVE.money+=pr*n;SAVE.cnt.sold+=n;SAVE.cnt.earn+=pr*n;addInv(k,-n);SND.coin();hudDirty=true;checkQuests();openMarket()}))});
+    RECIPES.forEach(r=>{const need=Object.keys(r.need),ok=need.every(k=>inv(k)>=r.need[k]);rowUI(L,`${r.ic} <b>${r.n}</b> ×${r.out}`,need.map(k=>itemName(k)+' '+inv(k)+'/'+r.need[k]).join(' · '),mkBtn('Üret',()=>{need.forEach(k=>addInv(k,-r.need[k]));addInv(r.id,r.out+(r.id==='ekmek'&&hasB('degirmen')?1:0));SAVE.cnt.bake=(SAVE.cnt.bake||0)+1;addXP(r.xp);SND.harvest();toast('+'+r.out+' '+r.n,1200);hudDirty=true;checkQuests();openMarket()},!near||!ok))})}
+  if(marketTab==='sat'){let any=false;{const all=[...CKEYS,'yumurta','sut','yun','peynir','ekmek'];const best=all.map(k=>[k,trendAt(k,SAVE.day)/trendAt(k,SAVE.day-1)]).sort((a,b)=>b[1]-a[1])[0];rowUI(L,(isMarketDay()?'🎉 <b>Pazar günü: +%20</b>':'📰 <b>Piyasa haberi</b>'),'En çok yükselen: '+itemName(best[0])+' '+priceTag(best[0]),null)}
+    [...CKEYS,'yumurta','sut','yun','peynir','ekmek','tas'].forEach(k=>{const n=inv(k);if(n<1)return;any=true;const pr=sellPrice(k);rowUI(L,`${CROPS[k]?CROPS[k].ic:PRODS[k]?PRODS[k].ic:'🪨'} <b>${itemName(k)}</b> ×${n}`,`${priceTag(k)} Tanesi ${fmt(pr)} · ${demandTxt(k)}`,(()=>{const w=document.createElement('span');w.style.cssText='display:flex;gap:6px';const sell=q=>{const t=sellQty(k,q);SAVE.money+=t;SAVE.cnt.sold+=q;SAVE.cnt.earn+=t;addInv(k,-q);SND.coin();hudDirty=true;checkQuests();openMarket()};w.appendChild(mkBtn('1 sat',()=>sell(1)));w.appendChild(mkBtn('Hepsi',()=>sell(n)));return w})())});
     if(!any)rowUI(L,'Satacak ürünün yok','Önce hasat et');}
   if(marketTab==='gel'){
+    BKEYS.forEach(k=>{const d=BLD[k],has=hasB(k);rowUI(L,`${d.ic} <b>${d.n}</b>`,d.d,mkBtn(has?'✓ Yapıldı':fmt(d.cost),()=>{if(buildStruct(k))openMarket()},has||SAVE.money<d.cost))});
     const kc=[300,700,1500],kl=SAVE.upg.kova;rowUI(L,'🪣 <b>Büyük kova</b> (kapasite '+SAVE.wcap+')',kl>=3?'Maksimum':'Daha çok kare sula',mkBtn(kl>=3?'MAKS':fmt(kc[kl]),()=>{if(SAVE.money>=kc[kl]){SAVE.money-=kc[kl];SAVE.upg.kova++;SAVE.wcap+=15;SAVE.wcur=SAVE.wcap;SND.coin();hudDirty=true;openMarket()}},kl>=3||SAVE.money<kc[kl]));
     const hc=[500,1200,2500],hl=SAVE.upg.hiz;rowUI(L,'🚜 <b>Traktör motoru</b> (Sv '+hl+'/3)','Traktör +%6 hız',mkBtn(hl>=3?'MAKS':fmt(hc[hl]),()=>{if(SAVE.money>=hc[hl]){SAVE.money-=hc[hl];SAVE.upg.hiz++;SND.coin();hudDirty=true;openMarket()}},hl>=3||SAVE.money<hc[hl]));
   }
@@ -966,7 +1029,7 @@ function frame(now){
   pedalInput(dt);
   if(driving)driveTractor(TR,dt,true);else{driveTractor(TR,dt,false);updPlayer(dt)}
   if(IN.actEdge){IN.actEdge=false;if(!driving)doAction()}
-  envUpdate(dt);updAnimals(dt);updWeather(dt);updParticles(dt);
+  envUpdate(dt);updAnimals(dt);updStructs(dt);updWeather(dt);updParticles(dt);
   // halka
   const T=!driving?targetTile():null;if(T&&TOOLS[SAVE.tool]){W.ring.visible=true;W.ring.position.set(T.x,.2,T.z);const ok=toolCheck(T).ok;W.ring.material.color.set(ok?0xfff27a:0xff6a5a);W.ring.scale.setScalar(1.05+Math.sin(now/200)*.04)}else W.ring.visible=false;
   // farlar
@@ -996,8 +1059,8 @@ function startGame(){
   TR.obj.visible=true;
   await buildPlayer();bar.style.width='95%';
   // kayıt yükle
-  if(SAVE.tiles&&SAVE.tiles.length===W.tiles.length)W.tiles.forEach((T,i)=>{const s=SAVE.tiles[i];T.s=s[0];T.crop=s[1];T.age=s[2];T.w=s[3];T.fert=s[4];T.st=s[5]});
-  loadAnimals();
+  if(SAVE.tiles)W.tiles.forEach((T,i)=>{const s=SAVE.tiles[i];if(!s)return;T.s=s[0];T.crop=s[1];T.age=s[2];T.w=s[3];T.fert=s[4];T.st=s[5]});
+  loadAnimals();loadStructs();
   W.tiles.forEach(refreshTile);paintTerrain(SAVE.season);tintForest(SAVE.season);tintGrass(SAVE.season);
   P.x=SAVE.px;P.z=SAVE.pz;collide(P);
   TR.obj.position.set(TR.x,0,TR.z);TR.obj.rotation.y=TR.yaw;
@@ -1005,7 +1068,7 @@ function startGame(){
   bar.style.width='100%';txt.textContent='Hazır';$('loadwrap').style.display='none';
   const prog=SAVE.cnt.plow>0||SAVE.day>1||SAVE.cnt.plant>0;$('bgo').textContent=prog?'▶ DEVAM ET':'▶ OYNA';$('bgo').style.display='block';$('bnew').style.display=prog?'block':'none';
   $('bgo').onclick=startGame;
-  window.__kh={penAction,buyAnimal,aCount,loadAnimals,SAVE,P,TR,W,IN,WTH,startGame,useTool,tileAt,dayEnd,openMarket,openBag,toggleVeh,doAction,CROPS,get driving(){return driving},targetTile,nearInfo,envUpdate};
+  window.__kh={buildStruct,hasB,BKEYS,sellQty,unitPrice,penAction,buyAnimal,aCount,loadAnimals,SAVE,P,TR,W,IN,WTH,startGame,useTool,tileAt,dayEnd,openMarket,openBag,toggleVeh,doAction,CROPS,get driving(){return driving},targetTile,nearInfo,envUpdate};
   requestAnimationFrame(frame);
 })();
 
