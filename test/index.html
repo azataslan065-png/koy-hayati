@@ -80,6 +80,19 @@ body.drive #fpsb{display:none}
 #bagtabs{display:flex;gap:4px;overflow-x:auto;margin-bottom:8px}
 .pbar{height:6px;background:#fff2;border-radius:4px;overflow:hidden;margin-top:3px}.pbar i{display:block;height:100%;background:#7bd44a}
 body.inmenu #hot,body.inmenu #fpsb{display:none!important}
+body.free .hud,body.free #wheel,body.free .ped,body.free .rb,body.free #lamp,body.free #camr,body.free #act,body.free #hot,body.free #fpsb,body.free #hint,body.free #toast{display:none!important}
+#freeui{position:fixed;inset:0;z-index:12;pointer-events:none;display:none}
+body.free #freeui{display:block}
+#freeui button,#freeui input{pointer-events:auto}
+.fb{position:absolute;width:56px;height:56px;border-radius:50%;background:rgba(15,25,35,.78);border:2px solid #fff5;color:#fff;font-size:22px;padding:0}
+#fx{top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right))}
+#fup{right:max(18px,env(safe-area-inset-right));bottom:96px}#fdn{right:max(18px,env(safe-area-inset-right));bottom:28px}
+#fshot{left:50%;transform:translateX(-50%);bottom:18px;width:68px;height:68px;font-size:28px;background:#fff;color:#000}
+#ffilt{left:calc(50% - 110px);bottom:26px}#ffovw{position:absolute;left:calc(50% + 60px);bottom:36px;width:130px;color:#fff;font-size:11px;text-align:center}
+#ffovw input{width:100%}
+#freeinfo{position:absolute;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:rgba(15,25,35,.7);color:#fff;padding:5px 12px;border-radius:12px;font-size:13px}
+body:not(.freephoto) #fshot,body:not(.freephoto) #ffilt,body:not(.freephoto) #ffovw{display:none}
+body.freephoto #fup,body.freephoto #fdn{display:none}
 </style></head><body class="inmenu">
 <div class="hud" id="top"><div class="pill"><div id="money">₺0</div><div id="jobname">—</div></div>
 <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end"><div class="pill" id="clock">—</div><div class="btns"><button class="btn" id="veh">🚜 Bin</button><button class="btn" id="bbag">🎒 Çanta</button><button class="btn" id="bpause">II Duraklat</button></div></div></div>
@@ -99,7 +112,9 @@ body.inmenu #hot,body.inmenu #fpsb{display:none!important}
 <b>Mevsimler:</b> Her ürün belli mevsimde yetişir. Yağmur kendiliğinden suyu verir. Kışın tarla dinlenir.<br>
 <b>Pazar:</b> Tezgâha yaklaşıp PAZAR düğmesiyle tohum al, ürün sat. <b>Ev:</b> yaklaşıp UYU ile geceyi geç.<br>
 <b>Traktör:</b> yanına gidip BİN. GAZ/FREN/direksiyonla sür; arkasındaki pulluk toprağı kendiliğinden sürer.</div></div></div>
-<div class="scr" id="pause"><div class="box menu" style="max-width:340px"><h2 style="text-align:center">⏸ Duraklatıldı</h2><button class="go" id="pres">▶ Devam</button><button class="go" id="pset" style="background:#3b82c4;color:#fff">⚙ Ayarlar</button><button class="go" id="phome" style="background:#555;color:#fff">🏠 Ana Menü</button></div></div>
+<div id="freeui"><div id="freeinfo"></div><button class="fb" id="fx">✕</button><button class="fb" id="fup">▲</button><button class="fb" id="fdn">▼</button><button class="fb" id="ffilt">🎨</button><button class="fb" id="fshot">📸</button><div id="ffovw">Görüş açısı<input type="range" id="ffov" min="28" max="85" value="55"></div></div>
+<div class="scr" id="phprev"><div class="box" style="max-width:520px;text-align:center"><h2>📸 Fotoğraf</h2><img id="phimg" style="width:100%;border-radius:10px"><div style="display:flex;gap:8px;justify-content:center;margin-top:10px"><a class="go" id="phsave" style="text-decoration:none;display:inline-block">💾 Kaydet</a><button class="go" id="phshare" style="background:#3b82c4;color:#fff">Paylaş</button><button class="go" id="phclose">Kapat</button></div></div></div>
+<div class="scr" id="pause"><div class="box menu" style="max-width:340px"><h2 style="text-align:center">⏸ Duraklatıldı</h2><button class="go" id="pres">▶ Devam</button><button class="go" id="pphoto" style="background:#7a4fc4;color:#fff">📷 Fotoğraf Modu</button><button class="go" id="pdrone" style="background:#2f9a8a;color:#fff">🛸 Drone</button><button class="go" id="pset" style="background:#3b82c4;color:#fff">⚙ Ayarlar</button><button class="go" id="phome" style="background:#555;color:#fff">🏠 Ana Menü</button></div></div>
 <div class="scr" id="settings"><div class="box"><h2>⚙ Ayarlar</h2>
 <div class="setrow"><span>Ses seviyesi</span><input type="range" id="svol" min="0" max="100"></div>
 <div class="setrow"><span>Konuşma sesleri</span><span class="seg" id="svoice"><button data-v="1">Açık</button><button data-v="0">Kapalı</button></span></div>
@@ -108,6 +123,9 @@ body.inmenu #hot,body.inmenu #fpsb{display:none!important}
 <div class="setrow"><span>Kamera mesafesi</span><input type="range" id="scam" min="60" max="150"></div>
 <div class="setrow"><span>Hava durumu</span><span class="seg" id="swx"><button data-v="1">Değişken</button><button data-v="0">Hep açık</button></span></div>
 <div class="setrow"><span>Grafik kalitesi</span><span class="seg" id="sq"><button data-v="0">Düşük</button><button data-v="1">Orta</button><button data-v="2">Yüksek</button></span></div>
+<div class="setrow"><span>FPS sınırı</span><span class="seg" id="sfps"><button data-v="30">30</button><button data-v="60">60</button><button data-v="90">90</button><button data-v="120">120</button><button data-v="0">Sınırsız</button></span></div>
+<div class="setrow"><span>Görüş mesafesi</span><span class="seg" id="sfar"><button data-v="0">Kısa</button><button data-v="1">Orta</button><button data-v="2">Uzun</button></span></div>
+<div class="setrow"><span>Kayıt kodu (yedek)</span><span style="display:flex;gap:6px"><button class="go" id="sexp">Kopyala</button><button class="go" id="simp" style="background:#3b82c4;color:#fff">Yükle</button></span></div>
 <div class="setrow"><span>Kayıtlı ilerlemeyi sıfırla</span><button class="go" id="sreset" style="background:#c0392b;color:#fff">Sıfırla</button></div>
 <div style="text-align:right;margin-top:12px"><button class="go" id="setx">Tamam</button></div></div></div>
 <div class="scr" id="bag"><div class="box"><h2>🎒 Çiftlik</h2><div id="bagtabs" class="seg"></div><div id="baglist"></div><div style="text-align:right;margin-top:12px"><button class="go" id="bagx">Kapat</button></div></div></div>
@@ -660,7 +678,7 @@ function priceTag(k){const a=trendAt(k,SAVE.day),b=trendAt(k,SAVE.day-1);return 
 function demandTxt(k){const m=(SAVE.mk&&SAVE.mk[k])||1;return m<.8?'talep düşük':m<.95?'talep orta':'talep iyi'}
 
 /* ---------- oyun durumu ---------- */
-const SET=Object.assign({vol:80,voice:1,ctrl:'pedal',sens:100,cam:100,q:1,wx:1},JSON.parse(localStorage.getItem('koyhayati_set')||'{}'));
+const SET=Object.assign({vol:80,voice:1,ctrl:'pedal',sens:100,cam:100,q:1,wx:1,fps:60,far:1},JSON.parse(localStorage.getItem('koyhayati_set')||'{}'));
 const saveSet=()=>{try{localStorage.setItem('koyhayati_set',JSON.stringify(SET))}catch(e){}};
 const SKEY='koyhayati1';
 let SAVE={money:300,day:1,time:7*60,season:0,year:1,bld:{},mk:{},nq:{},inv:{seed_bugday:6,seed_havuc:5,seed_marul:4,gubre:2,yem:6},an:null,tiles:null,cnt:{plow:0,plant:0,harvest:0,sold:0,tplow:0,water:0,earn:0},qd:{},xp:0,tool:0,seedSel:'bugday',wcap:20,wcur:20,upg:{kova:0,hiz:0,olta:0},px:-27,pz:-10,tr:null};
@@ -793,7 +811,7 @@ function envUpdate(dt){
   const day=C(0x9cc4ee),night=C(0x080e1c),dk=C(0xf0a070),gr=C(0x8f9aa4);
   skyCol.copy(night).lerp(day,dayF).lerp(dk,dusk*.45);skyCol.lerp(gr.multiplyScalar(.3+.7*dayF),cloudy*.8);if(SAVE.season===3)skyCol.lerp(C(0xcfd8e0).multiplyScalar(dayF),.25);
   scene.background=skyCol;scene.fog.color.copy(skyCol);
-  const fogF=WTH.type==='fog'?WTH.r:0;scene.fog.near=lerp(80,10,Math.max(fogF,cloudy*.4));scene.fog.far=lerp(300,WTH.type==='fog'?90:200,Math.max(fogF,cloudy*.6));
+  const fogF=WTH.type==='fog'?WTH.r:0;const fm=[.55,1,1.5][SET.far];scene.fog.near=lerp(80,10,Math.max(fogF,cloudy*.4))*fm;scene.fog.far=lerp(300,WTH.type==='fog'?90:200,Math.max(fogF,cloudy*.6))*fm;
   WINMATS.forEach(m=>m.emissiveIntensity=(1-dayF)*1.4);
   clouds.forEach((c,i)=>{c.position.x+=dt*(2+i%3);if(c.position.x>230)c.position.x=-230;c.material.opacity=.85*(.25+.75*dayF)*(1+cloudy*.3>1?1:1+cloudy*.3);c.material.color.setScalar(.4+.6*dayF-cloudy*.2)});
   grassMat&&(0);
@@ -1109,6 +1127,67 @@ function drawMap(cv){
   NPCS.forEach(n=>{if(!n.hidden){x.fillStyle='#ffd23f';x.beginPath();x.arc(X(n.x),Z(n.z),2.5,0,7);x.fill()}});
 }
 
+/* ---------- AŞAMA 6: fotoğraf modu, drone, gamepad, kayıt kodu ---------- */
+const FREE={on:false,mode:'photo',x:0,y:0,z:0,filt:0,fov:55};
+const FILTS=[['Normal','none'],['Sıcak','sepia(.55) saturate(1.3) brightness(1.03)'],['Canlı','saturate(1.55) contrast(1.08)'],['Siyah-Beyaz','grayscale(1) contrast(1.12)']];
+function enterFree(mode){
+  if(driving){toast('Önce araçtan in',1500);return}
+  setPause(false);FREE.on=true;FREE.mode=mode;FREE.x=cam.position.x;FREE.z=cam.position.z;FREE.y=Math.max(cam.position.y,getH(P.x,P.z)+(mode==='drone'?8:2.2));FREE.filt=0;
+  IN.camPitch=.3;document.body.classList.add('free');document.body.classList.toggle('freephoto',mode==='photo');applyFilt();$('ffov').value=cam.fov=FREE.fov=mode==='photo'?55:70;cam.updateProjectionMatrix();
+  toast(mode==='photo'?'Fotoğraf modu: joystick ile gez, sürükleyerek bak':'Drone: joystick ve ▲▼ ile uç',2600);
+}
+function exitFree(){FREE.on=false;document.body.classList.remove('free','freephoto');renderer.domElement.style.filter='';cam.fov=55;cam.updateProjectionMatrix();P.obj.visible=true}
+function applyFilt(){renderer.domElement.style.filter=FILTS[FREE.filt][1]==='none'?'':FILTS[FREE.filt][1]}
+function updFree(dt){
+  const [jx,jy]=getStick();const sp=(FREE.mode==='drone'?16:5)*(IN.keys.ShiftLeft?2:1);const yaw=IN.camYaw;
+  const f={x:Math.cos(yaw),z:-Math.sin(yaw)},r={x:Math.sin(yaw),z:Math.cos(yaw)};
+  FREE.x+=(f.x*jy+r.x*jx)*sp*dt;FREE.z+=(f.z*jy+r.z*jx)*sp*dt;
+  let dy=0;if(FREE.mode==='drone'){if(FREE.up)dy+=1;if(FREE.dn)dy-=1;if(IN.keys.KeyQ)dy-=1;if(IN.keys.KeyE)dy+=1}else{if(IN.keys.KeyQ)dy-=1;if(IN.keys.KeyE)dy+=1}
+  FREE.y+=dy*(FREE.mode==='drone'?10:3)*dt;
+  FREE.x=clamp(FREE.x,-200,200);FREE.z=clamp(FREE.z,-190,205);FREE.y=clamp(FREE.y,getH(FREE.x,FREE.z)+1.2,FREE.mode==='drone'?90:30);
+  cam.position.set(FREE.x,FREE.y,FREE.z);const p=-(IN.camPitch-.3)*1.2;cam.lookAt(FREE.x+Math.cos(yaw)*Math.cos(p)*10,FREE.y+Math.sin(p)*10,FREE.z-Math.sin(yaw)*Math.cos(p)*10);
+  P.obj.visible=true;$('freeinfo').textContent=FREE.mode==='drone'?'🛸 Drone · yükseklik '+Math.round(FREE.y-getH(FREE.x,FREE.z))+' m':'📷 Fotoğraf modu · '+FILTS[FREE.filt][0];
+}
+function takePhoto(){
+  renderer.render(scene,cam);const src=renderer.domElement,c=document.createElement('canvas');c.width=src.width;c.height=src.height;const x=c.getContext('2d');
+  try{x.filter=FILTS[FREE.filt][1]==='none'?'none':FILTS[FREE.filt][1]}catch(e){}x.drawImage(src,0,0);
+  const url=c.toDataURL('image/jpeg',.92);$('phimg').src=url;const a=$('phsave');a.href=url;a.download='koy-hayati-'+Date.now()+'.jpg';pauseFor('phprev');$('phprev').style.display='flex';SND.ok();
+  $('phshare').onclick=async()=>{try{const b=await (await fetch(url)).blob();const f=new File([b],'koy-hayati.jpg',{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});else toast('Paylaşım desteklenmiyor — Kaydet\'i dene',2200)}catch(e){}};
+}
+function wireFree(){
+  $('pphoto').onclick=()=>enterFree('photo');$('pdrone').onclick=()=>enterFree('drone');$('fx').onclick=exitFree;
+  $('fshot').onclick=takePhoto;$('phclose').onclick=()=>closeOverlay('phprev');
+  $('ffilt').onclick=()=>{FREE.filt=(FREE.filt+1)%FILTS.length;applyFilt();SND.click()};
+  $('ffov').oninput=e=>{cam.fov=+e.target.value;cam.updateProjectionMatrix()};
+  const hold=(id,k)=>{const el=$(id);el.addEventListener('pointerdown',e=>{FREE[k]=true;e.preventDefault()});['pointerup','pointercancel','pointerleave'].forEach(n=>el.addEventListener(n,()=>FREE[k]=false))};hold('fup','up');hold('fdn','dn');
+}
+/* ---- kayıt kodu ---- */
+function exportCode(){save();const o={v:1,save:SAVE,set:SET};return btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
+async function doExport(){const c=exportCode();try{await navigator.clipboard.writeText(c);toast('Kayıt kodu panoya kopyalandı',2200)}catch(e){prompt('Kayıt kodunu kopyala:',c)}}
+function doImport(){const c=prompt('Kayıt kodunu yapıştır:');if(!c)return;try{const o=JSON.parse(decodeURIComponent(escape(atob(c.trim()))));if(!o.save||!o.save.inv)throw 0;localStorage.setItem(SKEY,JSON.stringify(o.save));if(o.set)localStorage.setItem('koyhayati_set',JSON.stringify(o.set));toast('Yüklendi, yeniden başlıyor...',1500);setTimeout(()=>location.reload(),900)}catch(e){toast('Geçersiz kayıt kodu',2000)}}
+/* ---- gamepad ---- */
+const PAD={prev:[],on:false};
+function dz(v){return Math.abs(v)<.16?0:v}
+function pollPad(dt){
+  const gps=navigator.getGamepads?navigator.getGamepads():[];const g=[...gps].find(x=>x&&x.connected);
+  if(!g){IN.px=IN.py=0;IN.gasP=IN.brkP=0;PAD.on=false;return}
+  if(!PAD.on){PAD.on=true;toast('Kumanda bağlandı',1800)}
+  IN.px=dz(g.axes[0]||0);IN.py=-dz(g.axes[1]||0);
+  const rx=dz(g.axes[2]||0),ry=dz(g.axes[3]||0);if(rx||ry){IN.camYaw-=rx*dt*2.6;IN.camPitch=clamp(IN.camPitch+ry*dt*1.8,-.4,1.2);IN.userTime=performance.now()}
+  const b=i=>g.buttons[i]?g.buttons[i].value||(g.buttons[i].pressed?1:0):0;IN.gasP=b(7);IN.brkP=b(6);
+  const pr=i=>b(i)>.5&&!PAD.prev[i];
+  if(pr(9)){if(FREE.on)exitFree();else togglePause()}
+  if(!PAUSED&&gameOn){
+    if(pr(0)&&!FREE.on){IN.act=true;IN.actEdge=true}
+    if(pr(2)&&!FREE.on)toggleVeh();if(pr(3))IN.camYaw=activeV.type==='player'?P.h:activeV.yaw;
+    if(pr(4)&&!driving){SAVE.tool=(SAVE.tool+TOOLS.length-1)%TOOLS.length;hudDirty=true}if(pr(5)&&!driving){SAVE.tool=(SAVE.tool+1)%TOOLS.length;hudDirty=true}
+    if(pr(12)&&driving)toggleGear();if(pr(1)&&driving){IN.hb=!IN.hb;$('hb').classList.toggle('on',IN.hb)}
+    if(FREE.on&&pr(0)&&FREE.mode==='photo')takePhoto();
+    if(FREE.on){FREE.up=b(5)>.5||b(7)>.5;FREE.dn=b(4)>.5||b(6)>.5}
+  }
+  for(let i=0;i<g.buttons.length;i++)PAD.prev[i]=b(i)>.5;
+}
+
 /* ---------- girdi ---------- */
 const WLIM=1.0;
 const IN={jx:0,jy:0,keys:{},act:false,actEdge:false,camYaw:Math.PI/2,camPitch:.45,camDist:9,userTime:0,gasH:false,brkH:false,gasV:0,brakeV:0,steerV:0,wheel:0,wheelDrag:false,hb:false,fps:false};
@@ -1145,11 +1224,11 @@ function bindHold(el,on,off){const d=e=>{on();e.preventDefault();try{el.setPoint
   addEventListener('keyup',e=>{IN.keys[e.code]=false;if(e.code==='KeyE')IN.act=false;if(e.code==='Space'){IN.hb=false;$('hb').classList.remove('on')}});
 })();
 function toggleGear(){if(!driving)return;const A=TR;if(Math.abs(A.sp)>2){SND.beep();toast('Önce dur (FREN)',900);return}A.gear=-(A.gear||1);SND.click();$('gear').textContent=A.gear>0?'D':'R'}
-function getStick(){let x=IN.jx,y=IN.jy;const k=IN.keys;if(k.ArrowUp)y+=1;if(k.ArrowDown)y-=1;if(k.ArrowRight)x+=1;if(k.ArrowLeft)x-=1;if(!driving){if(k.KeyW)y+=1;if(k.KeyS)y-=1;if(k.KeyD)x+=1;if(k.KeyA)x-=1}const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}return[x,y]}
+function getStick(){let x=IN.jx,y=IN.jy;const k=IN.keys;if(k.ArrowUp)y+=1;if(k.ArrowDown)y-=1;if(k.ArrowRight)x+=1;if(k.ArrowLeft)x-=1;if(!driving){if(k.KeyW)y+=1;if(k.KeyS)y-=1;if(k.KeyD)x+=1;if(k.KeyA)x-=1}x+=IN.px||0;y+=IN.py||0;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}return[x,y]}
 function pedalInput(dt){
   const k=IN.keys;const gasK=k.KeyW||k.ArrowUp,brkK=k.KeyS||k.ArrowDown;
-  IN.gasV=approach(IN.gasV,(IN.gasH||gasK)?1:0,((IN.gasH||gasK)?2.4:5)*dt);IN.brakeV=approach(IN.brakeV,(IN.brkH||brkK)?1:0,7*dt);
-  let kst=0;if(k.KeyA||k.ArrowLeft)kst-=1;if(k.KeyD||k.ArrowRight)kst+=1;
+  const gT=Math.max((IN.gasH||gasK)?1:0,IN.gasP||0),bT=Math.max((IN.brkH||brkK)?1:0,IN.brkP||0);IN.gasV=approach(IN.gasV,gT,(gT?2.4:5)*dt);IN.brakeV=approach(IN.brakeV,bT,7*dt);
+  let kst=IN.px||0;if(k.KeyA||k.ArrowLeft)kst-=1;if(k.KeyD||k.ArrowRight)kst+=1;kst=clamp(kst,-1,1);
   if(!IN.wheelDrag)IN.wheel=approach(IN.wheel,kst*WLIM*.9,(kst?3:3.2)*dt);
   IN.steerV=clamp(IN.wheel/WLIM*SET.sens/100,-1,1);IN.renderWheel&&IN.renderWheel();
 }
@@ -1211,6 +1290,7 @@ function updPlayer(dt){
 }
 /* ---------- kamera ---------- */
 function updCamera(dt){
+  if(FREE.on){updFree(dt);return}
   const A=activeV,ty=A.type==='player'?1.55:1.9;const hh=getH(A.x,A.z);
   if(IN.fps&&!driving){const yaw=IN.camYaw;cam.position.set(P.x,hh+1.7,P.z);cam.lookAt(P.x+Math.cos(yaw)*5,hh+1.7-Math.tan(IN.camPitch-.3)*5*.5,P.z-Math.sin(yaw)*5);P.obj.visible=false;return}
   if(!driving)P.obj.visible=true;
@@ -1225,10 +1305,12 @@ function applyQ(q){Q=q;renderer.shadowMap.enabled=q!==0;sun.castShadow=q!==0;sce
 function applyCtrl(){document.body.classList.toggle('joy',SET.ctrl==='joy')}
 function applyVol(){if(AU.master)AU.master.gain.value=AU.on?SET.vol/100:0}
 function setPause(p){PAUSED=p;$('pause').style.display=p?'flex':'none';if(AU.ctx){if(p)AU.ctx.suspend();else AU.ctx.resume()}if(p){try{speechSynthesis.cancel()}catch(e){}}}
-function togglePause(){if(!gameOn)return;const open=['market','bag','talk','settings'].filter(i=>$(i).style.display==='flex');if(open.length){open.forEach(i=>{if(i==='market'||i==='bag'||i==='talk')closeOverlay(i);else $(i).style.display='none'});return}setPause(!PAUSED)}
+function togglePause(){if(!gameOn)return;if(FREE.on){exitFree();return}const open=['market','bag','talk','phprev','settings'].filter(i=>$(i).style.display==='flex');if(open.length){open.forEach(i=>{if(i==='market'||i==='bag'||i==='talk'||i==='phprev')closeOverlay(i);else $(i).style.display='none'});return}setPause(!PAUSED)}
 function segSet(id,val){document.querySelectorAll('#'+id+' button').forEach(b=>b.classList.toggle('sel',b.dataset.v==String(val)))}
-function syncSettingsUI(){$('svol').value=SET.vol;$('ssens').value=SET.sens;$('scam').value=SET.cam;segSet('svoice',SET.voice);segSet('sctrl',SET.ctrl);segSet('sq',SET.q);segSet('swx',SET.wx)}
+function syncSettingsUI(){$('svol').value=SET.vol;$('ssens').value=SET.sens;$('scam').value=SET.cam;segSet('svoice',SET.voice);segSet('sctrl',SET.ctrl);segSet('sq',SET.q);segSet('swx',SET.wx);segSet('sfps',SET.fps);segSet('sfar',SET.far)}
 function wireMenus(){
+  wireFree();$('sexp').onclick=doExport;$('simp').onclick=doImport;
+  document.querySelectorAll('#sfps button').forEach(b=>b.onclick=()=>{SET.fps=+b.dataset.v;segSet('sfps',SET.fps);saveSet()});document.querySelectorAll('#sfar button').forEach(b=>b.onclick=()=>{SET.far=+b.dataset.v;segSet('sfar',SET.far);saveSet()});
   $('bpause').onclick=()=>setPause(true);$('pres').onclick=()=>setPause(false);$('bbag').onclick=()=>{auInit();openBag()};$('bagx').onclick=()=>closeOverlay('bag');$('mx').onclick=()=>closeOverlay('market');
   
   $('pset').onclick=()=>{syncSettingsUI();$('settings').style.display='flex'};$('bset').onclick=()=>{syncSettingsUI();$('settings').style.display='flex'};$('setx').onclick=()=>{$('settings').style.display='none';saveSet()};
@@ -1244,7 +1326,7 @@ function wireMenus(){
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&gameOn&&!PAUSED)setPause(true)});
   history.pushState({g:1},'');addEventListener('popstate',()=>{history.pushState({g:1},'');if(gameOn)togglePause()});
 }
-window.koyGeri=function(){if(!gameOn)return false;const op=['market','bag','talk','settings'].filter(i=>$(i).style.display==='flex');if(op.length){op.forEach(i=>{if(i==='market'||i==='bag'||i==='talk')closeOverlay(i);else $(i).style.display='none'});return true}if(!PAUSED){setPause(true);return true}return false};
+window.koyGeri=function(){if(!gameOn)return false;const op=['market','bag','talk','phprev','settings'].filter(i=>$(i).style.display==='flex');if(op.length){op.forEach(i=>{if(i==='market'||i==='bag'||i==='talk'||i==='phprev')closeOverlay(i);else $(i).style.display='none'});return true}if(!PAUSED){setPause(true);return true}return false};
 /* ---------- HUD ---------- */
 let hudT=0;
 function updHUD(dt){
@@ -1262,12 +1344,12 @@ function updHUD(dt){
 /* ---------- ana döngü ---------- */
 let lastT=0,saveT=0;
 function frame(now){
-  requestAnimationFrame(frame);const dt=Math.min(.05,(now-lastT)/1000||.016);lastT=now;
+  requestAnimationFrame(frame);if(SET.fps&&now-lastT<1000/SET.fps-2)return;const dt=Math.min(.05,(now-lastT)/1000||.016);lastT=now;
   WT.value+=dt;
   if(!gameOn){const t=now/1000*.05;cam.position.set(Math.cos(t)*40-10,16,Math.sin(t)*40+10);cam.lookAt(0,2,10);renderer.render(scene,cam);return}
   if(PAUSED){renderer.render(scene,cam);return}
-  pedalInput(dt);
-  if(driving)driveTractor(TR,dt,true);else{driveTractor(TR,dt,false);updPlayer(dt)}
+  pollPad(dt);pedalInput(dt);
+  if(driving)driveTractor(TR,dt,true);else{driveTractor(TR,dt,false);if(FREE.on){P.sp=0;P.mixer.update(dt);pAnim('Idle')}else updPlayer(dt)}
   if(IN.actEdge){IN.actEdge=false;if(!driving)doAction()}
   envUpdate(dt);updAnimals(dt);updStructs(dt);updNPCs(dt);updWild(dt);updFish(dt);updWeather(dt);updParticles(dt);
   // halka
@@ -1308,7 +1390,7 @@ function startGame(){
   bar.style.width='100%';txt.textContent='Hazır';$('loadwrap').style.display='none';
   const prog=SAVE.cnt.plow>0||SAVE.day>1||SAVE.cnt.plant>0;$('bgo').textContent=prog?'▶ DEVAM ET':'▶ OYNA';$('bgo').style.display='block';$('bnew').style.display=prog?'block':'none';
   $('bgo').onclick=startGame;
-  window.__kh={waterNear,fishAction,shootAction,FISH,drawMap,TOWN,LAKE,RIV,BRZ,NPCS,NQ,openTalk,nqNext,nqProg,npcNear,buildStruct,hasB,BKEYS,sellQty,unitPrice,penAction,buyAnimal,aCount,loadAnimals,SAVE,P,TR,W,IN,WTH,startGame,useTool,tileAt,dayEnd,openMarket,openBag,toggleVeh,doAction,CROPS,get driving(){return driving},targetTile,nearInfo,envUpdate};
+  window.__kh={FREE,enterFree,exitFree,takePhoto,exportCode,pollPad,waterNear,fishAction,shootAction,FISH,drawMap,TOWN,LAKE,RIV,BRZ,NPCS,NQ,openTalk,nqNext,nqProg,npcNear,buildStruct,hasB,BKEYS,sellQty,unitPrice,penAction,buyAnimal,aCount,loadAnimals,SAVE,P,TR,W,IN,WTH,startGame,useTool,tileAt,dayEnd,openMarket,openBag,toggleVeh,doAction,CROPS,get driving(){return driving},targetTile,nearInfo,envUpdate};
   requestAnimationFrame(frame);
 })();
 
