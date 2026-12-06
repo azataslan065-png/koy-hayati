@@ -24,7 +24,7 @@ jobs:
           python3 - <<'PY'
           import json,os
           try:
-              d=json.load(open(os.environ['RUNNER_TEMP']+'/sa.json'))
+              f=os.environ['RUNNER_TEMP']+'/sa.json';d=json.loads(open(f).read(),strict=False);json.dump(d,open(f,'w'))
               print('JSON gecerli; tur:',d.get('type'),'| proje:',d.get('project_id'),'| e-posta:',d.get('client_email'),'| anahtar basi dogru:',str(d.get('private_key','')).startswith('-----BEGIN PRIVATE KEY-----'))
           except Exception as e:
               print('JSON BOZUK:',type(e).__name__,str(e)[:80])
