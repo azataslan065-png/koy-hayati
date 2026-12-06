@@ -1,0 +1,29 @@
+# Köy Hayatı TEST APK'sı. test/ ya da android/ değişince veya elle derlenir; APK "apk-test" sürümüne yüklenir.
+name: APK
+on:
+  push:
+    branches: [main]
+    paths: [android/**, .github/workflows/apk.yml, test/**]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  derle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.3' }
+      - name: Derle
+        working-directory: android
+        run: gradle assembleRelease --no-daemon --console=plain
+      - name: Yayinla
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir out
+          cp android/app/build/outputs/apk/release/*.apk out/KoyHayati-test.apk
+          gh release delete apk-test -y --cleanup-tag 2>/dev/null || true
+          gh release create apk-test out/KoyHayati-test.apk --title "Köy Hayatı TEST APK (derleme $GITHUB_RUN_NUMBER)" --notes "Test sürümü." --prerelease
