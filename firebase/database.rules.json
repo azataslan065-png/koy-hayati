@@ -20,6 +20,16 @@
           ".write": true,
           ".validate": "newData.hasChildren(['time','at']) && newData.child('time').isNumber() && newData.child('time').val() >= 0 && newData.child('time').val() < 1440 && newData.child('at').isNumber()"
         },
+        "aktif": {
+          ".write": true,
+          ".validate": "newData.hasChildren(['anahtar','uyeler','t']) && newData.child('anahtar').isString() && newData.child('anahtar').val().length <= 12"
+        },
+        "ciftlik": {
+          "$k": {
+            ".write": true,
+            ".validate": "$k.matches(/^[a-z0-9]{1,12}$/)"
+          }
+        },
         "$diger": {
           ".validate": false
         }
@@ -44,6 +54,16 @@
         "clock": {
           ".write": true,
           ".validate": "newData.hasChildren(['time','at']) && newData.child('time').isNumber() && newData.child('time').val() >= 0 && newData.child('time').val() < 1440 && newData.child('at').isNumber()"
+        },
+        "aktif": {
+          ".write": true,
+          ".validate": "newData.hasChildren(['anahtar','uyeler','t']) && newData.child('anahtar').isString() && newData.child('anahtar').val().length <= 12"
+        },
+        "ciftlik": {
+          "$k": {
+            ".write": true,
+            ".validate": "$k.matches(/^[a-z0-9]{1,12}$/)"
+          }
         },
         "$diger": {
           ".validate": false

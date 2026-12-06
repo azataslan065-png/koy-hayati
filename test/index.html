@@ -694,7 +694,7 @@ const saveSet=()=>{try{localStorage.setItem('koyhayati_set',JSON.stringify(SET))
 const SKEY=GMODE==='mp'?'koyhayati_mp':'koyhayati1';
 let SAVE={money:300,day:1,time:7*60,season:0,year:1,bld:{},mk:{},nq:{},inv:{seed_bugday:6,seed_havuc:5,seed_marul:4,gubre:2,yem:6},an:null,tiles:null,cnt:{plow:0,plant:0,harvest:0,sold:0,tplow:0,water:0,earn:0},qd:{},xp:0,tool:0,seedSel:'bugday',wcap:20,wcur:20,upg:{kova:0,hiz:0,olta:0},px:-27,pz:-10,tr:null};
 try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(s){SAVE=Object.assign(SAVE,s);SAVE.inv=Object.assign({},s.inv);SAVE.cnt=Object.assign({plow:0,plant:0,harvest:0,sold:0,tplow:0,water:0,earn:0},s.cnt);SAVE.upg=Object.assign({kova:0,hiz:0,olta:0},s.upg)}}catch(e){}
-const save=()=>{try{SAVE.px=P.x;SAVE.pz=P.z;if(W.pen)syncAnimalSave();SAVE.tiles=W.tiles.map(t=>[t.s,t.crop,t.age,t.w,t.fert,t.st]);localStorage.setItem(SKEY,JSON.stringify(SAVE))}catch(e){}};
+const save=()=>{if(window.MPNOSAVE)return;try{SAVE.px=P.x;SAVE.pz=P.z;if(W.pen)syncAnimalSave();SAVE.tiles=W.tiles.map(t=>[t.s,t.crop,t.age,t.w,t.fert,t.st]);localStorage.setItem(SKEY,JSON.stringify(SAVE))}catch(e){}};
 const inv=k=>SAVE.inv[k]||0;
 const addInv=(k,n)=>{SAVE.inv[k]=Math.max(0,inv(k)+n)};
 const level=()=>1+Math.floor(Math.sqrt(SAVE.xp/40));
@@ -768,6 +768,7 @@ const QUESTS=[
 function checkQuests(){QUESTS.forEach(q=>{if(!SAVE.qd[q.id]&&q.chk()){SAVE.qd[q.id]=1;SAVE.money+=q.rw;SND.ok();toast('Görev tamam: '+q.n+' +'+fmt(q.rw),3000);say('Görev tamam!',1.1);hudDirty=true}})}
 /* ---------- zaman, mevsim, hava ---------- */
 function dayEnd(){
+  if(window.GMODE==='mp'&&typeof MPS!=='undefined'&&MPS.ready&&!mpIsHost())return;
   SAVE.day++;const ns=Math.floor(((SAVE.day-1)%24)/6),ny=1+Math.floor((SAVE.day-1)/24);
   W.tiles.forEach(T=>{
     if(T.s===2&&T.crop){if(T.w||(WTH.r>.5&&!T.f.gh)){T.age++}}
@@ -1370,8 +1371,8 @@ function wireMenus(){
   $('pset').onclick=()=>{syncSettingsUI();$('settings').style.display='flex'};$('bset').onclick=()=>{syncSettingsUI();$('settings').style.display='flex'};$('setx').onclick=()=>{$('settings').style.display='none';saveSet()};
   $('bhow').onclick=()=>$('how').style.display='flex';$('how').onclick=()=>$('how').style.display='none';
   $('phome').onclick=()=>{save();location.reload()};
-  $('bnew').onclick=()=>{if(confirm('Kayıtlı ilerleme silinip yeni oyun başlasın mı?')){try{localStorage.removeItem(SKEY)}catch(e){}location.reload()}};
-  $('sreset').onclick=()=>{if(confirm('Tüm ilerleme silinsin mi?')){try{localStorage.removeItem(SKEY)}catch(e){}location.reload()}};
+  $('bnew').onclick=()=>{if(window.GMODE==='mp'){toast('Çok oyunculu çiftlik sıfırlanamaz',2200);return}if(confirm('Kayıtlı ilerleme silinip yeni oyun başlasın mı?')){try{localStorage.removeItem(SKEY)}catch(e){}location.reload()}};
+  $('sreset').onclick=()=>{if(window.GMODE==='mp'){toast('Çok oyunculu çiftlik sıfırlanamaz',2200);return}if(confirm('Tüm ilerleme silinsin mi?')){try{localStorage.removeItem(SKEY)}catch(e){}location.reload()}};
   $('svol').oninput=e=>{SET.vol=+e.target.value;applyVol();saveSet()};$('ssens').oninput=e=>{SET.sens=+e.target.value;saveSet()};$('scam').oninput=e=>{SET.cam=+e.target.value;IN.camDist=(driving?13:9)*SET.cam/100;saveSet()};
   document.querySelectorAll('#svoice button').forEach(b=>b.onclick=()=>{SET.voice=+b.dataset.v;segSet('svoice',SET.voice);saveSet();if(!SET.voice)try{speechSynthesis.cancel()}catch(e){}});
   document.querySelectorAll('#sctrl button').forEach(b=>b.onclick=()=>{SET.ctrl=b.dataset.v;segSet('sctrl',SET.ctrl);applyCtrl();saveSet()});
@@ -1444,7 +1445,7 @@ function startGame(){
   bar.style.width='100%';txt.textContent='Hazır';$('loadwrap').style.display='none';
   const prog=SAVE.cnt.plow>0||SAVE.day>1||SAVE.cnt.plant>0;$('bgo').textContent=prog?'▶ DEVAM ET':'▶ OYNA';$('bgo').style.display='block';$('bnew').style.display=prog?'block':'none';
   $('bgo').onclick=startGame;
-  MPinit({rate:4.8,getTime:()=>SAVE.time,setTime:v=>{SAVE.time=v;hudDirty=true},scene,glb,fitObj,getH,toast,THREE,local:()=>driving?{x:TR.x,z:TR.z,ry:TR.yaw,s:Math.abs(TR.sp||0),icon:'🚜'}:{x:P.x,z:P.z,ry:Math.atan2(Math.cos(P.h),-Math.sin(P.h)),s:P.sp,icon:''}});$('pmp').onclick=()=>{mpOpen()};
+  MPinit({...MPAD,rate:4.8,getTime:()=>SAVE.time,setTime:v=>{SAVE.time=v;hudDirty=true},scene,glb,fitObj,getH,toast,THREE,local:()=>driving?{x:TR.x,z:TR.z,ry:TR.yaw,s:Math.abs(TR.sp||0),icon:'🚜'}:{x:P.x,z:P.z,ry:Math.atan2(Math.cos(P.h),-Math.sin(P.h)),s:P.sp,icon:''}});$('pmp').onclick=()=>{mpOpen()};
   window.__kh={MP,P,FREE,enterFree,exitFree,takePhoto,exportCode,pollPad,waterNear,fishAction,shootAction,FISH,drawMap,TOWN,LAKE,RIV,BRZ,NPCS,NQ,openTalk,nqNext,nqProg,npcNear,buildStruct,hasB,BKEYS,sellQty,unitPrice,penAction,buyAnimal,aCount,loadAnimals,SAVE,P,TR,W,IN,WTH,startGame,useTool,tileAt,dayEnd,openMarket,openBag,toggleVeh,doAction,CROPS,get driving(){return driving},targetTile,nearInfo,envUpdate};
   requestAnimationFrame(frame);
 })();
@@ -1494,7 +1495,7 @@ function mpOpenStream(){
     const h=(patch)=>e=>{try{const j=JSON.parse(e.data);if(!j)return;mpApply(tree,j.path||'/',j.data,patch);onChange()}catch(_){}};
     es.addEventListener('put',h(false));es.addEventListener('patch',h(true));es.onerror=()=>{if(MP.on)mpStatus('Bağlantı yeniden kuruluyor...')};es.onopen=()=>{if(MP.on)mpStatus('Bağlandı')};return es};
   MP.es=mk(base+'/o.json',trees.o,()=>{
-    const now=performance.now();Object.keys(trees.o).forEach(uid=>{if(uid===MP.uid)return;const d=trees.o[uid];if(!d||typeof d!=='object'||typeof d.x!=='number'||Date.now()-d.t>20000)return;
+    const now=performance.now();MP.peers=Object.keys(trees.o).filter(u=>u!==MP.uid&&trees.o[u]&&Date.now()-trees.o[u].t<20000);Object.keys(trees.o).forEach(uid=>{if(uid===MP.uid)return;const d=trees.o[uid];if(!d||typeof d!=='object'||typeof d.x!=='number'||Date.now()-d.t>20000)return;
       let R=MP.remote[uid];if(!R){mpSpawn(uid,d);return}
       const sig=d.x+','+d.z+','+d.t;if(R.sig!==sig){R.sig=sig;R.rx=now}R.tx=d.x;R.tz=d.z;R.try=d.ry||0;R.s=d.s||0;const nn=mpClean(d.n,16)||'Oyuncu';if(nn!==R.n||(d.i||'')!==R.icon){R.n=nn;R.icon=d.i||'';mpSetTag(R)}});
     Object.keys(MP.remote).forEach(uid=>{const q=trees.o[uid];if(!q||Date.now()-q.t>20000){MP.ad.scene.remove(MP.remote[uid].obj);delete MP.remote[uid];mpBadge()}});mpBadge();mpUIList()});
@@ -1504,7 +1505,7 @@ function mpOpenStream(){
     fresh.forEach(m=>{MP.seen[m.ts+m.u]=1;if(m.u!==MP.uid){MP.ad.toast('💬 '+mpClean(m.n,16)+': '+mpClean(m.x,80),3500);const R=MP.remote[m.u];if(R){R.say=mpClean(m.x,80);R.sayT=5;mpSetTag(R)}}});
     MP.chat=arr;mpUIChat()});
 }
-MP.seen={};
+MP.seen={};MP.peers=[];
 function mpSend(force){
   if(!MP.on||MP.inflight)return;const L=MP.ad.local();const now=Date.now();
   const st={n:MP.name,x:Math.round(L.x*10)/10,z:Math.round(L.z*10)/10,ry:Math.round(L.ry*100)/100,s:Math.round(L.s*10)/10,i:L.icon||'',t:now};
@@ -1517,7 +1518,7 @@ function mpChat(text){
   fetch(mpBase()+'/'+MP_PATH+'/'+MP.room+'/m.json',{method:'POST',body:JSON.stringify(body)}).then(r=>r.json()).then(j=>{if(j&&j.name)setTimeout(()=>{fetch(mpBase()+'/'+MP_PATH+'/'+MP.room+'/m/'+j.name+'.json',{method:'DELETE'}).catch(()=>{})},600000)}).catch(()=>{});
   MP.seen[body.ts+body.u]=1;MP.chat.push(body);mpUIChat();
 }
-function mpJoin(room,name){if(window.GMODE!=='mp'){mpStatus('Önce ana menüden Çok Oyunculu modu seç');return false}
+function mpJoin(room,name){if(window.GMODE!=='mp'){mpStatus('Önce ana menüden Çok Oyunculu modu seç');return false}if(MP.on&&MP.room===room)return true;
   const db=mpBase();if(!db){mpStatus('Çok oyunculu için Firebase veritabanı adresi ayarlanmadı.');return false}
   room=mpClean(room,12).toUpperCase().replace(/[^A-Z0-9]/g,'');if(!room){mpStatus('Oda kodu yaz (harf/rakam)');return false}
   if(MP.on)mpLeave();
@@ -1537,7 +1538,7 @@ function mpClockInit(){
     mpClockSync()}).catch(()=>{});
 }
 function mpLeave(){
-  if(!MP.on)return;MP.on=false;clearInterval(MP.loop);clearInterval(MP.clk);if(MP.es)MP.es.close();if(MP.ec)MP.ec.close();MP.es=MP.ec=null;
+  if(!MP.on)return;MP.on=false;clearInterval(MP.loop);clearInterval(MP.clk);mpSyncStop();if(MP.es)MP.es.close();if(MP.ec)MP.ec.close();MP.es=MP.ec=null;
   try{fetch(mpBase()+'/'+MP_PATH+'/'+MP.room+'/o/'+MP.uid+'.json',{method:'DELETE',keepalive:true})}catch(e){}
   Object.keys(MP.remote).forEach(u=>{MP.ad.scene.remove(MP.remote[u].obj)});MP.remote={};MP.chat=[];mpBadge();mpUIList();mpUIChat();mpStatus('Bağlı değil')}
 function mpUpdate(dt){
@@ -1550,6 +1551,82 @@ function mpUpdate(dt){
     mpCar(R);if(!R.icon)mpAnim(R,R.s>3.4?'Run':R.s>.4?'Walk':'Idle');if(!R.icon)R.mixer.update(dt);
     if(R.sayT>0){R.sayT-=dt;if(R.sayT<=0){R.say='';mpSetTag(R)}}});
 }
+
+/* ---------- ORTAK ÇİFTLİK (herkes aynı dünyada; oyuna özel köprü: MP.ad.flat/get/put/after/isNum/hostOnly/treeToSave/skey) ---------- */
+const MPS={ready:false,farm:'',base:{},T:{},es:null,aes:null,timer:null,busy:false,room:''};
+function mpFB(p){return mpBase()+'/'+MP_PATH+'/'+MP.room+'/'+p}
+function mpSafeName(n){return String(n||'').replace(/[^0-9A-Za-zÇĞİÖŞÜçğıöşü _-]/g,'').trim().slice(0,16)}
+function mpIsHost(){return [MP.uid,...(MP.peers||[])].sort()[0]===MP.uid}
+function mpFlat(t,pre,out){for(const k in t){const v=t[k];if(v!==null&&typeof v==='object')mpFlat(v,pre+k+'/',out);else out[pre+k]=v}return out}
+function mpSStatus(t){const e=document.getElementById('mpsstat');if(e)e.textContent=t;mpStatus(t)}
+async function mpJ(u,opt){const r=await fetch(u,opt);return r.json()}
+function mpPush(){
+  if(!MPS.ready||MPS.busy)return;const cur=MP.ad.flat(),b=MPS.base,ops={},old={};
+  for(const p in cur){const v=cur[p],o=b[p];if(v===o)continue;
+    if(MP.ad.hostOnly&&MP.ad.hostOnly(p)&&!mpIsHost())continue;
+    if(MP.ad.isNum(p)&&typeof v==='number')ops[p]={'.sv':{increment:v-(typeof o==='number'?o:0)}};else ops[p]=v;old[p]=o}
+  const ks=Object.keys(ops);if(!ks.length)return;
+  ks.forEach(p=>{b[p]=cur[p]});MPS.busy=true;
+  fetch(mpFB('ciftlik/'+MPS.farm+'.json'),{method:'PATCH',body:JSON.stringify(ops)}).then(r=>{if(!r.ok)throw 0}).catch(()=>{ks.forEach(p=>{b[p]=old[p]});mpStatus('Ortak kayıt yazılamadı')}).finally(()=>{MPS.busy=false});
+}
+function mpApplyRemote(){
+  const flat=mpFlat(MPS.T,'',{}),ch=[];
+  for(const p in flat){const v=flat[p],o=MPS.base[p];if(v===o)continue;
+    if(MP.ad.hostOnly&&MP.ad.hostOnly(p)&&mpIsHost())continue;
+    if(MP.ad.isNum(p)&&typeof v==='number'){const c=MP.ad.get(p),pend=(typeof c==='number'?c:0)-(typeof o==='number'?o:0);MP.ad.put(p,v+pend)}else MP.ad.put(p,v);
+    MPS.base[p]=v;ch.push(p)}
+  if(ch.length)MP.ad.after(ch);
+}
+function mpSyncStop(){MPS.ready=false;clearInterval(MPS.timer);if(MPS.es)MPS.es.close();if(MPS.aes)MPS.aes.close();MPS.es=MPS.aes=null}
+async function mpSwitchFarm(a){
+  window.MPNOSAVE=true;
+  let st=null;try{st=await mpJ(mpFB('ciftlik/'+a.anahtar+'.json'))}catch(e){}
+  try{if(st)localStorage.setItem(MP.ad.skey(),JSON.stringify(MP.ad.treeToSave(st)));else localStorage.removeItem(MP.ad.skey());localStorage.setItem('mp_farm',MP.room+'/'+a.anahtar)}catch(e){}
+  mpSStatus('Ortak çiftlik hazırlanıyor, sayfa yenileniyor...');setTimeout(()=>location.reload(),1200);
+}
+async function mpSyncStart(a){
+  MPS.farm=a.anahtar;MPS.base=MP.ad.flat();MPS.T={};
+  const st=await mpJ(mpFB('ciftlik/'+a.anahtar+'.json'));
+  if(!st){const body={};for(const p in MPS.base)body[p]=MPS.base[p];await fetch(mpFB('ciftlik/'+a.anahtar+'.json'),{method:'PATCH',body:JSON.stringify(body)})}
+  else{MPS.T=st;mpApplyRemote()}
+  MPS.es=new EventSource(mpFB('ciftlik/'+a.anahtar+'.json'));
+  const h=patch=>e=>{try{const j=JSON.parse(e.data);if(!j)return;mpApply(MPS.T,j.path||'/',j.data,patch);mpApplyRemote()}catch(_){}};
+  MPS.es.addEventListener('put',h(false));MPS.es.addEventListener('patch',h(true));
+  MPS.aes=new EventSource(mpFB('aktif.json'));
+  MPS.aes.addEventListener('put',e=>{try{const j=JSON.parse(e.data);const a2=j&&j.data;if(!a2||!a2.anahtar||j.path!=='/')return;if(a2.anahtar!==MPS.farm&&Array.isArray(a2.uyeler)&&a2.uyeler.includes(MP.name)){mpSyncStop();MP.ad.toast('Yeni oyuncu katıldı: ortak çiftlik yenileniyor',3500);mpSwitchFarm(a2)}}catch(_){}});
+  MPS.ready=true;clearInterval(MPS.timer);MPS.timer=setInterval(mpPush,400);
+}
+async function mpEnter(done){
+  const nm=mpSafeName(document.getElementById('mpsname').value),room=mpClean(document.getElementById('mpsroom').value,12).toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(!mpBase()){mpSStatus('Firebase adresi ayarlanmadı');return}
+  if(!nm){mpSStatus('Adını yaz');return}if(!room){mpSStatus('Oda kodu yaz (harf/rakam)');return}
+  MP.room=room;MP.name=nm;try{localStorage.setItem('mp_name',nm);localStorage.setItem('mp_room',room)}catch(e){}
+  mpSStatus('Bağlanılıyor...');
+  try{
+    const o=(await mpJ(mpFB('o.json')))||{},now=Date.now();
+    if(Object.keys(o).some(u=>u!==MP.uid&&o[u]&&o[u].n===nm&&now-o[u].t<20000)){mpSStatus('Bu ad odada kullanılıyor, başka ad yaz');return}
+    let a=await mpJ(mpFB('aktif.json'));
+    if(!a||!a.anahtar||!Array.isArray(a.uyeler)||!a.uyeler.includes(nm)){
+      const uy=[...new Set([...((a&&Array.isArray(a.uyeler))?a.uyeler:[]),nm])].sort();
+      a={anahtar:Date.now().toString(36),uyeler:uy,t:Date.now()};
+      await fetch(mpFB('aktif.json'),{method:'PUT',body:JSON.stringify(a)});
+    }
+    if(localStorage.getItem('mp_farm')!==room+'/'+a.anahtar){await mpSwitchFarm(a);return}
+    window.MPNOSAVE=false;mpJoin(room,nm);await mpSyncStart(a);mpSStatus('Bağlandı · çiftlik: '+a.uyeler.join(', '));
+    if(done)done();
+  }catch(e){mpSStatus('Bağlantı kurulamadı')}
+}
+function mpBuildStart(){
+  if(window.GMODE!=='mp')return;
+  const g=document.getElementById('bgo');if(!g||document.getElementById('mpsname'))return;
+  const w=document.createElement('div');w.id='mpstart';w.style.cssText='display:flex;flex-direction:column;gap:6px;margin:6px auto;max-width:300px;width:100%';
+  w.innerHTML='<input type="text" id="mpsname" maxlength="16" placeholder="Adın" style="background:#0d1620;color:#fff;border:1px solid #fff4;border-radius:10px;padding:10px;font-size:16px;user-select:text;-webkit-user-select:text;touch-action:auto"><input type="text" id="mpsroom" maxlength="12" placeholder="Oda kodu" style="background:#0d1620;color:#fff;border:1px solid #fff4;border-radius:10px;padding:10px;font-size:16px;text-transform:uppercase;user-select:text;-webkit-user-select:text;touch-action:auto"><div id="mpsstat" style="font-size:12px;opacity:.85;text-align:center;min-height:16px"></div>';
+  g.parentNode.insertBefore(w,g);
+  const n=document.getElementById('mpsname'),r=document.getElementById('mpsroom');n.value=localStorage.getItem('mp_name')||'';r.value=localStorage.getItem('mp_room')||'';
+  [n,r].forEach(x=>x.onkeydown=e=>e.stopPropagation());
+  if(localStorage.getItem('mp_farm'))document.getElementById('mpsstat').textContent='Adını ve oda kodunu yaz, OYNA\'ya bas';
+  const orig=g.onclick;g.onclick=function(e){if(!MPS.ready){mpEnter(()=>orig.call(g,e));return}return orig.call(g,e)};
+}
 /* ---- arayüz ---- */
 function mpBuildUI(){
   const st=document.createElement('style');st.textContent='#mpbadge{position:fixed;left:max(10px,env(safe-area-inset-left));top:72px;z-index:7;background:rgba(15,25,35,.75);color:#fff;border:1px solid #fff4;border-radius:12px;padding:4px 10px;font:700 12px system-ui,sans-serif;display:none}body.inmenu #mpbadge,body.free #mpbadge{display:none!important}#mp .row2{display:flex;gap:6px;margin:6px 0;align-items:center}#mp input[type=text]{flex:1;min-width:0;background:#0d1620;color:#fff;border:1px solid #fff4;border-radius:10px;padding:8px 10px;font-size:15px;user-select:text;-webkit-user-select:text;touch-action:auto}#mpchat{background:#0d1620;border-radius:10px;padding:8px;height:110px;overflow-y:auto;font-size:13px;line-height:1.4;touch-action:pan-y}#mpchat div{margin-bottom:3px}';document.head.appendChild(st);
@@ -1557,7 +1634,7 @@ function mpBuildUI(){
   const d=document.createElement('div');d.className='scr';d.id='mp';d.innerHTML='<div class="box"><h2>👥 Çok Oyunculu</h2><div id="mpstat" style="font-size:13px;opacity:.85;margin-bottom:4px"></div><div class="row2"><input type="text" id="mpname" maxlength="16" placeholder="Adın"><input type="text" id="mproom" maxlength="12" placeholder="Oda kodu" style="max-width:130px;text-transform:uppercase"></div><div class="row2"><button class="go" id="mpjoin">Bağlan</button><button class="go" id="mpleave" style="background:#c0392b;color:#fff">Ayrıl</button></div><div id="mplist" style="font-size:13px;margin:6px 0"></div><div id="mpchat"></div><div class="row2"><input type="text" id="mptxt" maxlength="80" placeholder="Mesaj yaz..."><button class="go" id="mpsend">Gönder</button></div><div class="row2" id="mpemo"></div><div style="text-align:right;margin-top:10px"><button class="go" id="mpx">Kapat</button></div></div>';document.body.appendChild(d);
   MP.ui={root:d,stat:d.querySelector('#mpstat'),name:d.querySelector('#mpname'),room:d.querySelector('#mproom'),list:d.querySelector('#mplist'),chat:d.querySelector('#mpchat'),txt:d.querySelector('#mptxt')};
   MP.ui.name.value=localStorage.getItem('mp_name')||('Oyuncu'+(100+Math.floor(Math.random()*900)));MP.ui.room.value=localStorage.getItem('mp_room')||'';
-  d.querySelector('#mpjoin').onclick=()=>{mpJoin(MP.ui.room.value,MP.ui.name.value)};d.querySelector('#mpleave').onclick=mpLeave;d.querySelector('#mpx').onclick=()=>{d.style.display='none'};
+  d.querySelector('#mpjoin').onclick=()=>{mpJoin(MP.ui.room.value,MP.ui.name.value)};if(window.GMODE==='mp'){MP.ui.name.parentNode.style.display='none';d.querySelector('#mpjoin').parentNode.style.display='none'}d.querySelector('#mpleave').onclick=mpLeave;d.querySelector('#mpx').onclick=()=>{d.style.display='none'};
   const send=()=>{mpChat(MP.ui.txt.value);MP.ui.txt.value=''};d.querySelector('#mpsend').onclick=send;MP.ui.txt.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')send()};MP.ui.name.onkeydown=MP.ui.room.onkeydown=e=>e.stopPropagation();
   ['👋','😀','👍','🎉','🚜','❤️'].forEach(e=>{const x=document.createElement('button');x.className='go';x.textContent=e;x.onclick=()=>mpChat(e);d.querySelector('#mpemo').appendChild(x)});
   mpStatus(mpBase()?'Bağlı değil':'Çok oyunculu için Firebase veritabanı adresi ayarlanmadı.');
@@ -1567,9 +1644,32 @@ function mpUIList(){if(!MP.ui)return;const names=[MP.on?MP.name+' (sen)':null,..
 function mpUIChat(){if(!MP.ui)return;MP.ui.chat.innerHTML='';MP.chat.forEach(m=>{const d=document.createElement('div');const b=document.createElement('b');b.textContent=mpClean(m.n,16)+': ';d.appendChild(b);d.appendChild(document.createTextNode(mpClean(m.x,80)));MP.ui.chat.appendChild(d)});MP.ui.chat.scrollTop=1e6}
 function MPinit(ad){
   MP.ad=ad;try{MP.uid=localStorage.getItem('mp_uid')||''}catch(e){}if(!MP.uid){MP.uid=Math.random().toString(36).slice(2,12);try{localStorage.setItem('mp_uid',MP.uid)}catch(e){}}
-  mpBuildUI();if(window.GMODE!=='mp'){const b=document.getElementById('pmp');if(b)b.style.display='none'}else{const g=document.getElementById('bgo');if(g)g.addEventListener('click',()=>setTimeout(mpOpen,700))}
+  mpBuildUI();mpBuildStart();if(window.GMODE!=='mp'){const b=document.getElementById('pmp');if(b)b.style.display='none'}
   addEventListener('pagehide',()=>{if(MP.on)mpLeave()});
 }
+
+/* Köy Hayatı: ortak çiftlik köprüsü */
+(function(){
+  const gp=(o,p)=>p.split('/').reduce((a,k)=>a==null?a:a[k],o);
+  const sp=(o,p,v)=>{const s=p.split('/');let a=o;for(let i=0;i<s.length-1;i++){if(a[s[i]]==null||typeof a[s[i]]!=='object')a[s[i]]={};a=a[s[i]]}a[s[s.length-1]]=v};
+  const walk=(v,pre,out)=>{if(v==null)return;for(const k in v){const x=v[k];if(x!==null&&typeof x==='object')walk(x,pre+k+'/',out);else out[pre+k]=x}};
+  const enc=T=>[T.s,T.crop||'',T.age,T.w,T.fert,T.st].join(',');
+  const dec=str=>{const a=String(str).split(',');return{s:+a[0],crop:a[1]||null,age:+a[2],w:+a[3],fert:+a[4],st:+a[5]}};
+  window.MPAD={
+    skey:()=>SKEY,
+    isNum:p=>/^(money|xp|inv\/|cnt\/)/.test(p),
+    hostOnly:p=>p==='day'||p==='season'||p==='year',
+    flat(){const o={};['money','xp','day','season','year'].forEach(k=>o[k]=SAVE[k]);['inv','cnt','bld','qd','nq','upg','mk'].forEach(g=>walk(SAVE[g],g+'/',o));W.tiles.forEach((T,i)=>{o['tiles/'+i]=enc(T)});return o},
+    get:p=>gp(SAVE,p),
+    put(p,v){
+      if(p.startsWith('tiles/')){const T=W.tiles[+p.slice(6)];if(!T)return;Object.assign(T,dec(v));refreshTile(T);return}
+      if(p==='season'&&v!==SAVE.season){SAVE.season=v;try{seasonChange()}catch(e){}return}
+      if(p.startsWith('bld/')){const k=p.slice(4);const had=!!SAVE.bld[k];SAVE.bld[k]=v;if(v&&!had&&typeof placeStruct==='function'){try{placeStruct(k,true)}catch(e){}}return}
+      sp(SAVE,p,v)},
+    after(){hudDirty=true},
+    treeToSave(T){const s=JSON.parse(JSON.stringify(T));if(T.tiles){const arr=[];for(const i in T.tiles){const d=dec(T.tiles[i]);arr[+i]=[d.s,d.crop,d.age,d.w,d.fert,d.st]}s.tiles=arr}return s}
+  };
+})();
 
 </script>
 <script>(function(){var m=window.GMODE,a=document.getElementById("msp"),b=document.getElementById("mmp");function st(x,on){x.style.opacity=on?1:.55;x.style.outline=on?"3px solid #ffd54a":"none"}st(a,m==="sp");st(b,m==="mp");function sw(v){try{localStorage.setItem("gmode_koy",v)}catch(e){}location.reload()}a.onclick=function(){if(m!=="sp")sw("sp")};b.onclick=function(){if(m!=="mp")sw("mp")}})();</script>
