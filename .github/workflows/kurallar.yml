@@ -21,6 +21,14 @@ jobs:
           if [ "$HEDEF" = "test" ]; then SA="$SA_TEST"; PROJE=oyunlar-test; else SA="$SA_KOK"; PROJE=oyunlar-kok; fi
           if [ -z "$SA" ]; then echo "FIREBASE_SA_$HEDEF secret yok, atlandi"; exit 1; fi
           printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          python3 - <<'PY'
+          import json,os
+          try:
+              d=json.load(open(os.environ['RUNNER_TEMP']+'/sa.json'))
+              print('JSON gecerli; tur:',d.get('type'),'| proje:',d.get('project_id'),'| e-posta:',d.get('client_email'),'| anahtar basi dogru:',str(d.get('private_key','')).startswith('-----BEGIN PRIVATE KEY-----'))
+          except Exception as e:
+              print('JSON BOZUK:',type(e).__name__,str(e)[:80])
+          PY
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
           cat > firebase.json <<EOF
           {"database":{"rules":"firebase/database.rules.json"}}
