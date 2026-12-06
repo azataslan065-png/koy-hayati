@@ -1,0 +1,49 @@
+{
+  "rules": {
+    "koy_odalar": {
+      "$oda": {
+        ".validate": "$oda.matches(/^[A-Z0-9]{1,12}$/)",
+        ".read": true,
+        "o": {
+          "$uid": {
+            ".write": true,
+            ".validate": "newData.hasChildren(['n','x','z','t']) && newData.child('n').isString() && newData.child('n').val().length <= 16 && newData.child('x').isNumber() && newData.child('x').val() >= -600 && newData.child('x').val() <= 600 && newData.child('z').isNumber() && newData.child('z').val() >= -600 && newData.child('z').val() <= 600 && newData.child('t').isNumber() && (!newData.child('i').exists() || newData.child('i').val().length <= 4)"
+          }
+        },
+        "m": {
+          "$id": {
+            ".write": true,
+            ".validate": "newData.hasChildren(['u','n','x','ts']) && newData.child('x').isString() && newData.child('x').val().length <= 80 && newData.child('n').isString() && newData.child('n').val().length <= 16"
+          }
+        },
+        "$diger": {
+          ".validate": false
+        }
+      }
+    },
+    "sehir_odalar": {
+      "$oda": {
+        ".validate": "$oda.matches(/^[A-Z0-9]{1,12}$/)",
+        ".read": true,
+        "o": {
+          "$uid": {
+            ".write": true,
+            ".validate": "newData.hasChildren(['n','x','z','t']) && newData.child('n').isString() && newData.child('n').val().length <= 16 && newData.child('x').isNumber() && newData.child('x').val() >= -400 && newData.child('x').val() <= 400 && newData.child('z').isNumber() && newData.child('z').val() >= -400 && newData.child('z').val() <= 400 && newData.child('t').isNumber() && (!newData.child('i').exists() || newData.child('i').val().length <= 4)"
+          }
+        },
+        "m": {
+          "$id": {
+            ".write": true,
+            ".validate": "newData.hasChildren(['u','n','x','ts']) && newData.child('x').isString() && newData.child('x').val().length <= 80 && newData.child('n').isString() && newData.child('n').val().length <= 16"
+          }
+        },
+        "$diger": {
+          ".validate": false
+        }
+      }
+    },
+    "$bilinmeyen": {
+      ".validate": false
+    }
+  }
+}

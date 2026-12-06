@@ -1,0 +1,29 @@
+name: Firebase kurallarini yayinla
+on:
+  push:
+    branches: [main]
+    paths: [firebase/database.rules.json, .github/workflows/kurallar.yml]
+  workflow_dispatch:
+jobs:
+  kurallar:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        hedef: [test, kok]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kurallari yayinla (${{ matrix.hedef }})
+        env:
+          SA_TEST: ${{ secrets.FIREBASE_SA_TEST }}
+          SA_KOK: ${{ secrets.FIREBASE_SA_KOK }}
+          HEDEF: ${{ matrix.hedef }}
+        run: |
+          if [ "$HEDEF" = "test" ]; then SA="$SA_TEST"; PROJE=oyunlar-test; else SA="$SA_KOK"; PROJE=oyunlar-kok; fi
+          if [ -z "$SA" ]; then echo "FIREBASE_SA_$HEDEF secret yok, atlandi"; exit 1; fi
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          cat > firebase.json <<EOF
+          {"database":{"rules":"firebase/database.rules.json"}}
+          EOF
+          npx --yes firebase-tools@latest deploy --only database --project "$PROJE" --non-interactive
+          rm -f "$RUNNER_TEMP/sa.json"
