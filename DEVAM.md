@@ -17,4 +17,5 @@ Hayvan resmi olarak domuz yok. Önce test sürümü; kök sürüme onay olmadan 
 - [x] 8 yeni ürün (16 ürün), mazot + aşınma (Pazar'dan mazot/bakım), günlük görev, 12 günde bir Hasat Festivali (+%30 fiyat, flamalar)
 ## Çok oyunculu (Firebase Realtime DB, REST+SSE)
 - [x] k6mp.js: oda kodu, oyuncular, sohbet, emoji. DB adresi `index.html` içindeki `window.MP_DB={test:"",kok:""}` — test klasörü `test`, kök `kok` adresini kullanır (ayrı DB)
-- [ ] Firebase adreslerini yaz + `database.rules.json` kurallarını yayınla
+- [x] Çok oyunculu ayrı mod: ana menüde Tek/Çok seçimi, ayrı kayıt (koyhayati_mp), ayrı kural dosyası (koy_odalar)
+- [ ] Firebase adreslerini yaz + database.rules.json kurallarını yayınla
