@@ -90,14 +90,14 @@ body.inmenu #hot,body.inmenu #fpsb{display:none!important}
 <button class="go" id="bnew" style="display:none;background:#c0392b;color:#fff">🆕 Yeni Oyun</button>
 <button class="go" id="bhow" style="background:#3b82c4;color:#fff">📖 Nasıl Oynanır</button>
 <button class="go" id="bset" style="background:#3b82c4;color:#fff">⚙ Ayarlar</button>
-<button class="go" id="bcred" style="background:#3b82c4;color:#fff">ℹ Katkıda bulunanlar</button></div></div>
+</div></div>
 <div class="scr" id="how"><div class="box"><h2>📖 Nasıl Oynanır</h2><div style="font-size:14px;line-height:1.55">
 <b>Yürü:</b> sol joystick. Boş yeri sürükleyerek kamerayı çevir, 🎥 sıfırlar, 👁 birinci/üçüncü kişi.<br>
 <b>Tarla:</b> Alttaki araçlardan birini seç: <b>Çapa</b> toprağı sürer, <b>Tohum</b> eker (tekrar dokununca tohum türü değişir), <b>Kova</b> sular (kuyudan doldur), <b>Gübre</b> verimi artırır, <b>Tırpan</b> hasat eder, <b>Kazma</b> taşı kırar. Önündeki kareye ÇALIŞ düğmesiyle uygula.<br>
 <b>Mevsimler:</b> Her ürün belli mevsimde yetişir. Yağmur kendiliğinden suyu verir. Kışın tarla dinlenir.<br>
 <b>Pazar:</b> Tezgâha yaklaşıp PAZAR düğmesiyle tohum al, ürün sat. <b>Ev:</b> yaklaşıp UYU ile geceyi geç.<br>
 <b>Traktör:</b> yanına gidip BİN. GAZ/FREN/direksiyonla sür; arkasındaki pulluk toprağı kendiliğinden sürer.</div></div></div>
-<div class="scr" id="pause"><div class="box menu" style="max-width:340px"><h2 style="text-align:center">⏸ Duraklatıldı</h2><button class="go" id="pres">▶ Devam</button><button class="go" id="pset" style="background:#3b82c4;color:#fff">⚙ Ayarlar</button><button class="go" id="pcred" style="background:#3b82c4;color:#fff">ℹ Katkıda bulunanlar</button><button class="go" id="phome" style="background:#555;color:#fff">🏠 Ana Menü</button></div></div>
+<div class="scr" id="pause"><div class="box menu" style="max-width:340px"><h2 style="text-align:center">⏸ Duraklatıldı</h2><button class="go" id="pres">▶ Devam</button><button class="go" id="pset" style="background:#3b82c4;color:#fff">⚙ Ayarlar</button><button class="go" id="phome" style="background:#555;color:#fff">🏠 Ana Menü</button></div></div>
 <div class="scr" id="settings"><div class="box"><h2>⚙ Ayarlar</h2>
 <div class="setrow"><span>Ses seviyesi</span><input type="range" id="svol" min="0" max="100"></div>
 <div class="setrow"><span>Konuşma sesleri</span><span class="seg" id="svoice"><button data-v="1">Açık</button><button data-v="0">Kapalı</button></span></div>
@@ -110,9 +110,6 @@ body.inmenu #hot,body.inmenu #fpsb{display:none!important}
 <div style="text-align:right;margin-top:12px"><button class="go" id="setx">Tamam</button></div></div></div>
 <div class="scr" id="bag"><div class="box"><h2>🎒 Çiftlik</h2><div id="bagtabs" class="seg"></div><div id="baglist"></div><div style="text-align:right;margin-top:12px"><button class="go" id="bagx">Kapat</button></div></div></div>
 <div class="scr" id="market"><div class="box"><h2>🛒 Pazar</h2><div id="mtabs" class="seg" style="display:flex;gap:4px;margin-bottom:8px"></div><div id="mlist"></div><div style="text-align:right;margin-top:12px"><button class="go" id="mx">Kapat</button></div></div></div>
-<div class="scr" id="cred"><div class="box"><h2>Katkıda bulunanlar</h2><div style="font-size:13px;line-height:1.5">
-Worker — Quaternius (CC0)<br>Şehir paketi (sera, bisiklet, motosiklet, kamyonet, çit vb.) — Poly Pizza paketi, kullanıcı tarafından sağlanmıştır<br>Diğer modeller (çiftlik binaları, traktör, bitkiler) oyun içinde üretilmiştir<br>
-Three.js — MIT</div><div style="text-align:right;margin-top:12px"><button class="go" id="credx">Kapat</button></div></div></div>
 <script>/**
  * @license
  * Copyright 2010-2021 Three.js Authors
@@ -836,12 +833,12 @@ function applyQ(q){Q=q;renderer.shadowMap.enabled=q!==0;sun.castShadow=q!==0;sce
 function applyCtrl(){document.body.classList.toggle('joy',SET.ctrl==='joy')}
 function applyVol(){if(AU.master)AU.master.gain.value=AU.on?SET.vol/100:0}
 function setPause(p){PAUSED=p;$('pause').style.display=p?'flex':'none';if(AU.ctx){if(p)AU.ctx.suspend();else AU.ctx.resume()}if(p){try{speechSynthesis.cancel()}catch(e){}}}
-function togglePause(){if(!gameOn)return;const open=['market','bag','settings','cred'].filter(i=>$(i).style.display==='flex');if(open.length){open.forEach(i=>{if(i==='market'||i==='bag')closeOverlay(i);else $(i).style.display='none'});return}setPause(!PAUSED)}
+function togglePause(){if(!gameOn)return;const open=['market','bag','settings'].filter(i=>$(i).style.display==='flex');if(open.length){open.forEach(i=>{if(i==='market'||i==='bag')closeOverlay(i);else $(i).style.display='none'});return}setPause(!PAUSED)}
 function segSet(id,val){document.querySelectorAll('#'+id+' button').forEach(b=>b.classList.toggle('sel',b.dataset.v==String(val)))}
 function syncSettingsUI(){$('svol').value=SET.vol;$('ssens').value=SET.sens;$('scam').value=SET.cam;segSet('svoice',SET.voice);segSet('sctrl',SET.ctrl);segSet('sq',SET.q);segSet('swx',SET.wx)}
 function wireMenus(){
   $('bpause').onclick=()=>setPause(true);$('pres').onclick=()=>setPause(false);$('bbag').onclick=()=>{auInit();openBag()};$('bagx').onclick=()=>closeOverlay('bag');$('mx').onclick=()=>closeOverlay('market');
-  $('pcred').onclick=()=>$('cred').style.display='flex';$('bcred').onclick=()=>$('cred').style.display='flex';$('credx').onclick=()=>$('cred').style.display='none';
+  
   $('pset').onclick=()=>{syncSettingsUI();$('settings').style.display='flex'};$('bset').onclick=()=>{syncSettingsUI();$('settings').style.display='flex'};$('setx').onclick=()=>{$('settings').style.display='none';saveSet()};
   $('bhow').onclick=()=>$('how').style.display='flex';$('how').onclick=()=>$('how').style.display='none';
   $('phome').onclick=()=>{save();location.reload()};
@@ -855,7 +852,7 @@ function wireMenus(){
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&gameOn&&!PAUSED)setPause(true)});
   history.pushState({g:1},'');addEventListener('popstate',()=>{history.pushState({g:1},'');if(gameOn)togglePause()});
 }
-window.koyGeri=function(){if(!gameOn)return false;const op=['market','bag','settings','cred'].filter(i=>$(i).style.display==='flex');if(op.length){op.forEach(i=>{if(i==='market'||i==='bag')closeOverlay(i);else $(i).style.display='none'});return true}if(!PAUSED){setPause(true);return true}return false};
+window.koyGeri=function(){if(!gameOn)return false;const op=['market','bag','settings'].filter(i=>$(i).style.display==='flex');if(op.length){op.forEach(i=>{if(i==='market'||i==='bag')closeOverlay(i);else $(i).style.display='none'});return true}if(!PAUSED){setPause(true);return true}return false};
 /* ---------- HUD ---------- */
 let hudT=0;
 function updHUD(dt){
