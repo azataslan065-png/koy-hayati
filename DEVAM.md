@@ -31,3 +31,6 @@ Hayvan resmi olarak domuz yok. Önce test sürümü; kök sürüme onay olmadan 
 - Şehir: yeni iş türleri (yol, köprü, apartman) ve iki kişilik görev bölüşümü, araç/personel alımı ortak
 - İkisi: haritada "buraya gel" işareti, hazır hızlı mesajlar, çevrimiçi oyuncu listesi (kim ne işle meşgul)
 - Tek oyunculu: Köy'de çırak/yardımcı NPC'ler (otomatik sulama/hasat), Şehir'de rakip müteahhit ve ihale sistemi
+
+## Aşama 10 (test)
+Çırak (₺2500, günlük ₺15), römork (₺900, satış +%3), haftalık ortak görev, festival yarışması + sıralama, maden (taş/kömür) + şelale, 350 üretilmiş görev (Pazar > Etkinlik). Ortak: 📍 işaret, hızlı mesaj, oyuncu listesi, araç görünümü.
