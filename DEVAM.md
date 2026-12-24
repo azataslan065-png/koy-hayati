@@ -38,3 +38,7 @@ Hayvan resmi olarak domuz yok. Önce test sürümü; kök sürüme onay olmadan 
 ## Aşama 11 (test, 2026-12-24)
 Ekinler mevsim değişince ölmez, biçene kadar kalır; ekilemeyen tohum eksilmez. Mevsim takvimi (saat kutusuna dokun). Hayvan bakımı (keçi, ördek, at, çoban köpeği, sevgi, yavru, ata binme), mutfak (16 tarif), ev içi + mobilya, meyve bahçesi (12 yer), biçerdöver, fıskiye, tekne + balık koleksiyonu (11 tür). Kod: test/index.html "AŞAMA 11" bölümü. Ortak kayda eklenen gruplar: ev, agac, fis, koll.
 Sırada (AZAT seçmedi, fikir): köylülerle dostluk, hava olayları, köyü geliştirme.
+
+## Aşama 12 (test, 2026-12-24)
+Kutudan yapılan modellerin yerine Model Üretme projesinden 51 model kondu (32'si hazır kitaplıktan, kalanı aynı projenin tarif motoruyla: koyun, keçi, geyik, biçerdöver, köprü, iskele, tezgâh, ağaçlar...). Üretim: tools/modeller (tarif.py + d2.py/d3.py ham GLB, kucult.mjs küçültme). Oyunda `MDLB` (base64), `MD()`, `canli()`. CC BY 4.0 atıfı zorunlu: Ayarlar'ın en altında küçük yazı, SİLME.
+Köprü: yükseklik `deckH/surfH`, korkuluk `bridgeBlock`. Kasabadaki binalar ve arabalar hâlâ Kenney, orman ve çit eski.

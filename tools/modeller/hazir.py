@@ -1,0 +1,3 @@
+H=dict(tavuk='ofef7c196',inek='o99d333e3',ordek='o278d7637',at='o98c3f1c4',kopek='oc421cc55',tavsan='o2e27ecf2',balik_a='o071e439a',balik_b='o924ea2b9',
+ traktor='o1b258bcc',sandal='o3363d479',kuyu='o7fa29793',firin='of65f1a34',ambar='o1d0b768a',ev='o19a1121b',cesme='o952a9c25',vagon='o8ecd1e07',bank='o84426d65',fici='p-wine_barrel_01',kasa='p-wooden_crate_01',kova='p-wooden_bucket_01',fener='p-lantern_01',
+ koltuk='p-sofa_01',masa='o3d89401b',kitaplik='o75aa9519',yatak2='o403c4a48',yatak1='o34cdfe3c',bitki='p-potted_plant_01',tablo='p-fancy_picture_frame_01',dolap='o6d24242b',radyo='ob21a849e',soba='p-scandinavian_masonry_heater',piyano='o9d75ce7c',satranc='p-chess_set',kupa='oa5eea808',ocak='p-electric_stove',lavabo='oe5cf1030',buzdolabi='of57bb579')
