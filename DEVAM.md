@@ -34,3 +34,7 @@ Hayvan resmi olarak domuz yok. Önce test sürümü; kök sürüme onay olmadan 
 
 ## Aşama 10 (test)
 Çırak (₺2500, günlük ₺15), römork (₺900, satış +%3), haftalık ortak görev, festival yarışması + sıralama, maden (taş/kömür) + şelale, 350 üretilmiş görev (Pazar > Etkinlik). Ortak: 📍 işaret, hızlı mesaj, oyuncu listesi, araç görünümü.
+
+## Aşama 11 (test, 2026-12-24)
+Ekinler mevsim değişince ölmez, biçene kadar kalır; ekilemeyen tohum eksilmez. Mevsim takvimi (saat kutusuna dokun). Hayvan bakımı (keçi, ördek, at, çoban köpeği, sevgi, yavru, ata binme), mutfak (16 tarif), ev içi + mobilya, meyve bahçesi (12 yer), biçerdöver, fıskiye, tekne + balık koleksiyonu (11 tür). Kod: test/index.html "AŞAMA 11" bölümü. Ortak kayda eklenen gruplar: ev, agac, fis, koll.
+Sırada (AZAT seçmedi, fikir): köylülerle dostluk, hava olayları, köyü geliştirme.
