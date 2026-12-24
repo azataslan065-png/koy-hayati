@@ -40,5 +40,5 @@ Ekinler mevsim değişince ölmez, biçene kadar kalır; ekilemeyen tohum eksilm
 Sırada (AZAT seçmedi, fikir): köylülerle dostluk, hava olayları, köyü geliştirme.
 
 ## Aşama 12 (test, 2026-12-24)
-Kutudan yapılan modellerin yerine Model Üretme projesinden 56 model kondu (36'sı hazır kitaplıktan, kalanı aynı projenin tarif motoruyla: koyun, keçi, geyik, biçerdöver, köprü, iskele, tezgâh, ağaçlar...). Üretim: tools/modeller (tarif.py + d2.py/d3.py ham GLB, kucult.mjs küçültme). Oyunda `MDLB` (base64), `MD()`, `canli()`. CC BY 4.0 atıfı zorunlu: Ayarlar'ın en altında küçük yazı, SİLME.
+Kutudan yapılan modellerin yerine Model Üretme projesinden 56 model kondu (36'sı hazır kitaplıktan, kalanı aynı projenin tarif motoruyla: koyun, keçi, geyik, biçerdöver, köprü, iskele, tezgâh, ağaçlar...). Üretim: tools/modeller (tarif.py + d2.py/d3.py ham GLB, kucult.mjs küçültme). Oyunda `MDLB` (base64), `MD()`, `canli()`. CC BY 4.0 atıfı: AZAT oyun ekranında istemiyor; MODELLER.md ve index.html sonundaki yorumda durur, SİLME.
 Köprü: yükseklik `deckH/surfH`, korkuluk `bridgeBlock`. Kasabadaki binalar ve arabalar hâlâ Kenney, orman ve çit eski.
