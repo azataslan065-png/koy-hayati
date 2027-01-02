@@ -33,3 +33,6 @@ r("Her gün yemle ve sev; çok sevilen çift ürün verir ve yavrular.","Her gü
 r("if(WTH.thunder<=0)burst(160,2.2,.6)","if(WTH.thunder<=0)gokGur()")
 r("window.__kh={REH,","window.__kh={AU,SESH,SDG,MUZ,SND3,ses13,")
 r("AU,SESH,SDG,MUZ,SND3,ses13,","AU,SESH,SDG,MUZ,SND3,ses13,REH,")
+
+_at=" · Sesler (CC BY, freesound.org, kısaltıldı; sesler serbest lisanslı): “20070812.rooster.wav” dobroide; “Cow.wav” Benboncan; “clucking_chicken.wav” pillonoise; “cock and hen.WAV” Setuniman; “110419-000_sheep_bleating.wav” reinsamba; “1202_sheep_and_goats.wav” reinsamba; “Storm1408201002.mp3” csengeri; “thunderstorm-raw-data.flac” Erdie; “tree frog.wav” reinsamba; “WATER POURING MULTIPLE.mp3” deankonidaris; “crickets.wav” mystiscool; “Birds of the Weerribben-1.aiff” ducksingel; “birds_late_morning.wav” soundbytez; “20080322.wind.medium.wav” dobroide; “20080322.wind.strong.wav” dobroide; “Bees in treetop.wav” J.Zazvurek; “FireBurning_v2.wav” pcaeldries · Çalgı örnekleri: FluidR3 GM (CC BY 3.0) · Ayrıntı: MODELLER.md -->\n</body>"
+r(" · Ayrıntı: MODELLER.md -->\n</body>",_at)

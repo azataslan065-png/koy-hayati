@@ -42,3 +42,39 @@ Hazır modeller sadeleştirilerek kullanıldı.
 - Ocak (Poly Haven)
 
 Kalan modeller Model Üretme projesinin tarif motoruyla üretildi.
+
+
+## Aşama 13 (2 Ocak 2027)
+
+Yeni modellerin hepsi Model Üretme motorunun kendi tarifleri ve insan üreticisi (tools/modeller/tarif3.py, insan.py); dış lisans yok. Kenney şehir paketi ve eski Man, Animated Woman, Worker, Pickup Truck, Fence Piece modelleri kaldırıldı.
+
+### Sesler (ESC-50 içinden yalnız CC0 ve CC BY kayıtlar, kısaltıldı)
+
+- `kopek`: “Dog Bark 4.wav” esperri [CC0] http://www.freesound.org/people/esperri/sounds/118964/
+- `horoz`: “citadel park gand.wav” philippe b [CC0] http://www.freesound.org/people/philippe%20b/sounds/27724/
+- `horoz2`: “20070812.rooster.wav” dobroide [CC-BY] http://www.freesound.org/people/dobroide/sounds/39923/
+- `inek`: “Cow mooing in south of France (Limousin)” felix.blume [CC0] http://www.freesound.org/people/felix.blume/sounds/163727/
+- `inek2`: “Cow.wav” Benboncan [CC-BY] http://www.freesound.org/people/Benboncan/sounds/58277/
+- `tavuk`: “clucking_chicken.wav” pillonoise [CC-BY] http://www.freesound.org/people/pillonoise/sounds/164216/
+- `tavuk2`: “cock and hen.WAV” Setuniman [CC-BY] http://www.freesound.org/people/Setuniman/sounds/134049/
+- `koyun`: “110419-000_sheep_bleating.wav” reinsamba [CC-BY] http://www.freesound.org/people/reinsamba/sounds/119161/
+- `keci`: “1202_sheep_and_goats.wav” reinsamba [CC-BY] http://www.freesound.org/people/reinsamba/sounds/57795/
+- `gok`: “Storm1408201002.mp3” csengeri [CC-BY] http://www.freesound.org/people/csengeri/sounds/103051/
+- `gok2`: “thunderstorm-raw-data.flac” Erdie [CC-BY] http://www.freesound.org/people/Erdie/sounds/24524/
+- `kar`: “Crows_02.wav” Q.K. [CC0] http://www.freesound.org/people/Q.K./sounds/56234/
+- `kurbaga`: “tree frog.wav” reinsamba [CC-BY] http://www.freesound.org/people/reinsamba/sounds/15689/
+- `can`: “sorana bells_sette_casa.wav” dADDoiT [CC0] http://www.freesound.org/people/dADDoiT/sounds/56926/
+- `dok`: “WATER POURING MULTIPLE.mp3” deankonidaris [CC-BY] http://www.freesound.org/people/deankonidaris/sounds/102414/
+- `yagmur`: “rain_session_27sec_2006.wav” vibe_crc [CC0] http://www.freesound.org/people/vibe_crc/sounds/50060/
+- `cirkir`: “crickets.wav” mystiscool [CC-BY] http://www.freesound.org/people/mystiscool/sounds/7456/
+- `kus`: “Birds of the Weerribben-1.aiff” ducksingel [CC-BY] http://www.freesound.org/people/ducksingel/sounds/155577/
+- `kus2`: “birds_late_morning.wav” soundbytez [CC-BY] http://www.freesound.org/people/soundbytez/sounds/108761/
+- `ruzgar`: “20080322.wind.medium.wav” dobroide [CC-BY] http://www.freesound.org/people/dobroide/sounds/51036/
+- `firtina`: “20080322.wind.strong.wav” dobroide [CC-BY] http://www.freesound.org/people/dobroide/sounds/51037/
+- `ari`: “Bees in treetop.wav” J.Zazvurek [CC-BY] http://www.freesound.org/people/J.Zazvurek/sounds/73585/
+- `ates`: “FireBurning_v2.wav” pcaeldries [CC-BY] http://www.freesound.org/people/pcaeldries/sounds/30322/
+- `dizel`: “Diesel Truck Idling Front.wav” ibirdfilm [CC0] http://www.freesound.org/people/ibirdfilm/sounds/128160/
+
+### Müzik
+
+Dört parça bu proje için yazıldı (tools/asama13/ses/muzik.py). Çalgı örnekleri: FluidR3 GM, CC BY 3.0 (gleitz/midi-js-soundfonts).

@@ -1,14 +1,16 @@
 SIRA: Toprak (Claude) · 2 Ocak 2027 (Aşama 13 sürüyor, dal wip/asama-13)
 
-# Görev: Aşama 13 (9 madde, yalnız test sürümü)
-## Adımlar
-- [x] 1. Kalan eski modeller: 12 insan, 7+4 yapı, araçlar, orman, çit, silo, maden, gökyüzü, çimen (tools/asama13/a13m.js)
-- [ ] 2. Ekim yardımcısı (a13.js)
-- [ ] 3. İlk gün rehberi ve dostluk
-- [ ] 4. Köyü geliştirme ve hava olayları
-- [ ] 5. Arıcılık, toplayıcılık, kıyafet
-- [ ] 6. Gerçek sesler (ESC-50, CC0/CC BY) ve müzik
-- [ ] 7. Uçtan uca sınama, test APK
+# Aşama 13 (bitti, test sürümünde)
+## Yapılanlar
+- [x] Eski modeller yenilendi; orman yakında gerçek ağaç, uzakta ağacın resmi (a13m.js)
+- [x] Ekim yardımcısı Zeynep (SAVE.upg.ekici, eksur, ekrez, ekdur)
+- [x] İlk gün rehberi (REH, SAVE.reh), dostluk (SAVE.dost, hed, kv)
+- [x] Köy: okul, kahve, saglik (SAVE.koy) ve 4 yeni kişi; hava olayları (SAVE.olay, olay2, ortu; SET.afet)
+- [x] Arıcılık (SAVE.upg.kovan, SAVE.bal), toplama (SAVE.tp), kıyafet (SAVE.giy)
+- [x] 24 gerçek ses, 4 mevsim müziği (a13s.js, SESB)
+- [x] Sınama 31/31 (steps_tam.py, steps_r.py)
+## Denenmeyen
+Telefonda akıcılık ve ses düzeyi; iki cihazla çok oyunculu.
 ## Notlar
 patch3.py, df31b88 sürümünün üstüne a13m.js + a13.js + patch3b.py uygular. Modeller /home/claude/mdl/son içinden; tarifleri tools/modeller/tarif3.py ve insan.py.
 

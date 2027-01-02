@@ -9,13 +9,15 @@ ev_a:[2600,256,''],ev_b:[3600,256,''],ev_c:[2600,256,''],ev_d:[3600,256,''],okul
 const sec=process.argv[2]?process.argv[2].split(','):Object.keys(B);fs.mkdirSync('son',{recursive:true});let top=0;
 for(const a of sec){const[b,tx,kl]=B[a],K=kl.split(',').filter(Boolean);const d=await io.read(`ham/${a}.glb`),R=d.getRoot();
  for(const m of R.listMaterials()){m.setNormalTexture(null).setMetallicRoughnessTexture(null).setOcclusionTexture(null).setMetallicFactor(Math.min(.12,m.getMetallicFactor()));if(m.getRoughnessFactor()<.35)m.setRoughnessFactor(.35);if(m.getEmissiveTexture()){m.setEmissiveTexture(null).setEmissiveFactor([0,0,0])}if(['kamyonet','minibus','sedan'].includes(a))m.setEmissiveFactor([0,0,0]);for(const e of m.listExtensions())if(!/texture_transform/.test(e.extensionName)){if(/unlit/.test(e.extensionName))m.setRoughnessFactor(.85);if(/emissive_strength/.test(e.extensionName)){}m.setExtension(e.extensionName,null)}}
+ if(/^(ev_|okul|kahve|saglik|dukkan)/.test(a)){ // pencere camı ayrı malzeme kalsın (gece yanar)
+  const camDoku=d.createTexture('cam').setImage(await sharp({create:{width:4,height:4,channels:3,background:'#ffffff'}}).png().toBuffer()).setMimeType('image/png');for(const m of R.listMaterials())if(m.getName()==='Cam')m.setBaseColorTexture(camDoku).setRoughnessFactor(.35)}
  const ani=K.length>0,donen=['bicer','fiskiye','traktor','degirmen','kamyonet'].includes(a);
  for(const c of R.listAnimations())if(!ani||!K.includes(c.getName()))c.dispose();
  if(!ani&&!donen){ // duruş hâlinde sabitle: iskelet bağı bırakılır
   for(const n of R.listNodes())if(n.getSkin()){n.setSkin(null);for(const p of n.getMesh().listPrimitives())for(const s of['JOINTS_0','WEIGHTS_0'])p.setAttribute(s,null)}for(const s of R.listSkins())s.dispose()}
  for(const m of R.listMeshes())for(const p of m.listPrimitives())for(const s of p.listSemantics())if(/TANGENT|TEXCOORD_[1-9]|COLOR_[1-9]|^_/.test(s))p.setAttribute(s,null);
  const say=()=>{let t=0;for(const m of R.listMeshes())for(const p of m.listPrimitives())t+=(p.getIndices()?.getCount()||p.getAttribute('POSITION').getCount())/3;return t|0},t0=say();
- await d.transform(prune({keepAttributes:a==='maden'}),dedup());if(!ani&&!donen)await d.transform(flatten(),palette({min:3,blockSize:8}),join());else await d.transform(palette({min:3,blockSize:8}));
+ await d.transform(prune({keepAttributes:a==='maden'}),dedup());if(/^(ev_|okul|kahve|saglik|dukkan)/.test(a))await d.transform(flatten(),join());else if(!ani&&!donen)await d.transform(flatten(),palette({min:3,blockSize:8}),join());else await d.transform(palette({min:3,blockSize:8}));
  if(['maden'].includes(a)){ // sert kenarlı ağ: normalsiz kaynaştır, sonra açıya göre normal hesapla
   for(const m of R.listMeshes())for(const p of m.listPrimitives()){p.setAttribute('NORMAL',null);if(/Kaya/.test(p.getMaterial()?.getName()||''))p.setAttribute('TEXCOORD_0',null)}}
  await d.transform(weld());
