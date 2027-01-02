@@ -1,3 +1,17 @@
+SIRA: Toprak (Claude) · 2 Ocak 2027 (Aşama 13 sürüyor, dal wip/asama-13)
+
+# Görev: Aşama 13 (9 madde, yalnız test sürümü)
+## Adımlar
+- [x] 1. Kalan eski modeller: 12 insan, 7+4 yapı, araçlar, orman, çit, silo, maden, gökyüzü, çimen (tools/asama13/a13m.js)
+- [ ] 2. Ekim yardımcısı (a13.js)
+- [ ] 3. İlk gün rehberi ve dostluk
+- [ ] 4. Köyü geliştirme ve hava olayları
+- [ ] 5. Arıcılık, toplayıcılık, kıyafet
+- [ ] 6. Gerçek sesler (ESC-50, CC0/CC BY) ve müzik
+- [ ] 7. Uçtan uca sınama, test APK
+## Notlar
+patch3.py, df31b88 sürümünün üstüne a13m.js + a13.js + patch3b.py uygular. Modeller /home/claude/mdl/son içinden; tarifleri tools/modeller/tarif3.py ve insan.py.
+
 # Görev: Köy Hayatı (Three.js, tek dosya + APK)
 Repo: koy-hayati (henüz açılmadı)  Dal: wip/ilk-surum
 ## Adımlar

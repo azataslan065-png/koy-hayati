@@ -1,5 +1,7 @@
 from cek import *
 from tarif import T
+from tarif3 import T3
+T.update(T3)
 import sys,os
 sec=sys.argv[1].split(',') if len(sys.argv)>1 and sys.argv[1] else list(T)
 GL=GLB.replace("const buf=r instanceof Blob?await r.arrayBuffer():r.buffer?r.buffer:r.data?(r.data.buffer||await r.data.arrayBuffer()):r;","const buf=await r[1].arrayBuffer();")
