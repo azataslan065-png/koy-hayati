@@ -2,7 +2,7 @@ import json,sys
 from playwright.sync_api import sync_playwright
 OLD={"money":50000,"day":5,"time":600,"season":0,"year":1,"bld":{},"mk":{},"nq":{},"inv":{"seed_bugday":6,"seed_havuc":5,"yem":60,"ok":3},"an":{"tavuk":[[0,0],[1,0]],"inek":[[0,1]],"koyun":[]},"cnt":{"plow":3,"plant":2,"harvest":1,"sold":0,"tplow":0,"water":0,"earn":0},"qd":{},"xp":100,"tool":0,"seedSel":"bugday","wcap":20,"wcur":20,"upg":{"kova":0,"hiz":0,"olta":0},"px":-27,"pz":-10}
 with sync_playwright() as p:
-    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--no-sandbox'])
+    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--no-sandbox','--autoplay-policy=no-user-gesture-required'])
     pg=b.new_page(viewport={'width':960,'height':500});errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e)+(e.stack or '')[:400]));pg.on('console',lambda m:errs.append('C:'+m.text[:200]) if m.type=='error' else None)
     pg.add_init_script("if(!localStorage.koyhayati1)localStorage.setItem('koyhayati1',%s);localStorage.setItem('koyhayati_set',JSON.stringify({q:1,fps:0,far:1,voice:0}))"%json.dumps(json.dumps(OLD)))

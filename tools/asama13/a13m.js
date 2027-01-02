@@ -150,7 +150,7 @@ function ormanYakinMat(m){const y=/Yaprak/.test(m.name||''),q=m.clone();q.name=m
   windify(q,y?.011:.002);const o=q.onBeforeCompile;q.onBeforeCompile=s=>{o(s);s.uniforms.uK=ORM.kar;s.vertexShader='varying float vky;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvky=fract(sin(floor(position.x*3.)*12.9+floor(position.z*3.)*78.2+floor(position.y*3.)*37.7)*437.5);');
     if(y)s.vertexShader=s.vertexShader.replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nobjectNormal=normalize(vec3(position.x,abs(position.y)*.18+.6,position.z));');
     s.fragmentShader='uniform float uK;varying float vky;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.91,.96),uK*'+(y?'smoothstep(.2,.75,vky)':'.22')+');');
-    if(y)s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 geometryNormal=normal;')};
+    if(y)s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>','float yk=length(vViewPosition);if(yk<6.5){float di=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));if(di>clamp((yk-1.6)/4.9,.0,1.))discard;}float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 geometryNormal=normal;')};
   q.customProgramCacheKey=()=>'orman'+(y?1:0);return q}
 buildForest=function(){
   const R=mkRand(5),pts=[];

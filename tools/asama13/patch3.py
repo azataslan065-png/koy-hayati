@@ -17,6 +17,9 @@ for k in['Man','Animated Woman','Pickup Truck','Fence Piece','Worker']:A['glb'].
 YENI='oyuncu oyuncu_mont hasan ayse kemal mehmet zeynep cirak elif riza deniz can ev_a ev_b ev_c ev_d dukkan cit silo maden kamyonet minibus sedan lamba2 tab_kasaba tab_kopru tab_agil tab_ari cam1 cam2 mese kavak okul kahve saglik kovan mantar bogurtlen kusburnu ot'.split()
 for n in YENI:M[n]=base64.b64encode(open(f'/home/claude/mdl/son/{n}.glb','rb').read()).decode()
 s=s[:m.start()]+'const ASSETS='+json.dumps(A,ensure_ascii=False,separators=(',',':'))+';\nconst MDLB='+json.dumps(M,separators=(',',':'))+';</script>'+s[m.end():]
+import glob
+SB={os.path.basename(f)[:-4]:base64.b64encode(open(f,'rb').read()).decode() for f in sorted(glob.glob('/home/claude/ses/son/*.ogg'))}
+r('const MDLB=','const SESB='+json.dumps(SB,separators=(',',':'))+';\nconst MDLB=')
 # Kenney şehir paketi kalktı
 s=re.sub(r'const CITY_B64="[^"]*";','',s,1)
 kes("function loadCity(){","/* ---------- dünya: arazi","")
@@ -47,7 +50,7 @@ r("const n=v>.4?'Man_Walk':'Man_Idle';","const n=APP.w>0?'PickUp':v>.4?'Walk':'I
 r("scene,glb,fitObj,getH:surfH","scene,glb:async()=>{const I=insanMD('oyuncu');I.g.traverse(o=>{if(o.isMesh&&o.material.name!=='Insan'){o.material=o.material.clone();o.material.color.copy(C(o.material.name==='Ust'?GOM[1+(Math.random()*9|0)][1]:PAN[Math.random()*6|0][1]))}});sapkaTak(I,'hasir');return{root:I.g,clips:I.clips}},fitObj:g=>g,getH:surfH")
 # her kare
 r("updDog(dt);updFis(dt);upd12(dt);","updDog(dt);updFis(dt);upd12(dt);ormanGuncel();cimUpd();selaleUpd(dt);gokUpd();upd13(dt);")
-KOD=''.join(open('/home/claude/kh/'+f,encoding='utf8').read() for f in('a13m.js','a13.js') if os.path.exists('/home/claude/kh/'+f))
+KOD=''.join(open('/home/claude/kh/'+f,encoding='utf8').read() for f in('a13m.js','a13s.js','a13.js') if os.path.exists('/home/claude/kh/'+f))
 if 'function upd13' not in KOD:KOD+='function upd13(dt){}\n'
 r("/* ---------- girdi ---------- */",KOD+"\n/* ---------- girdi ---------- */")
 r("window.__kh={surfH,","window.__kh={ORM,giydir,giy,sapkaTak,NPCDEF,npcEkle,frame,")
